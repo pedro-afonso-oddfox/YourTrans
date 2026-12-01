@@ -47,6 +47,12 @@
 	<string>Para mostrar as consultas e exames do teu calendário e escolheres quais trazer. Lemos só os próximos eventos, neste aparelho, e nada é enviado.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Para mostrar as consultas e exames do teu calendário e escolheres quais trazer. Lemos só os próximos eventos, neste aparelho, e nada é enviado.</string>
+	<!-- O plugin do calendário inclui código para os Lembretes do iOS; a Apple recusa o envio sem estes textos,
+	     mesmo que o Casulo nunca peça essa permissão. -->
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>O Casulo tem os seus próprios lembretes e não lê nem altera os Lembretes do iPhone.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>O Casulo tem os seus próprios lembretes e não lê nem altera os Lembretes do iPhone.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Para desbloquear o Casulo com o Face ID em vez do código.</string>
 	<key>UIUserInterfaceStyle</key>
