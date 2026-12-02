@@ -26,6 +26,34 @@ describe('armazenamento', () => {
     expect(v.settings.displayName).toBe('Sam')
   }, 20_000)
 
+  it('um cofre com menos iterações passa ao valor atual sem perder o código de recuperação', async () => {
+    await storage.wipeAll()
+    const { key, vault } = await storage.initDevice()
+    vault.settings.displayName = 'Alex'
+    const { recoveryCode } = await storage.setPin(key, vault, '8642')
+    // Simula um cofre feito antes: código e recuperação com 310 000 iterações e sem recIterations.
+    const { set, createStore } = await import('idb-keyval')
+    const meta = (await storage.getMeta())!
+    const { encryptBytes, decryptBytes, deriveKey: dk, fromB64, toB64, randomBytes: rb, LEGACY_ITERATIONS, PBKDF2_ITERATIONS, normalizeRecoveryCode } = await import('./crypto')
+    const m = (await storage.getMeta())!
+    const dataKey = await decryptBytes(await dk('8642', fromB64(m.salt!), PBKDF2_ITERATIONS), m.wrapPin!)
+    const salt = rb(16), recSalt = rb(16)
+    await set('meta', {
+      ...meta, salt: toB64(salt), recSalt: toB64(recSalt), iterations: LEGACY_ITERATIONS, recIterations: undefined,
+      wrapPin: await encryptBytes(await dk('8642', salt, LEGACY_ITERATIONS), dataKey),
+      wrapRec: await encryptBytes(await dk(normalizeRecoveryCode(recoveryCode), recSalt, LEGACY_ITERATIONS), dataKey),
+    }, createStore('notas-db', 'kv'))
+    const opened = await storage.unlockPin('8642')
+    expect(opened.vault.settings.displayName).toBe('Alex')
+    const after = (await storage.getMeta())!
+    expect(after.iterations).toBe(PBKDF2_ITERATIONS)
+    expect(after.recIterations).toBe(LEGACY_ITERATIONS)
+    // O código de recuperação antigo continua a servir e passa também ao valor atual.
+    expect((await storage.unlockRecovery(recoveryCode)).vault.settings.displayName).toBe('Alex')
+    expect((await storage.getMeta())!.recIterations).toBe(PBKDF2_ITERATIONS)
+    expect((await storage.unlockPin('8642')).vault.settings.displayName).toBe('Alex')
+  }, 60_000)
+
   it('as fotos acompanham a troca de chave ao ligar e desligar o PIN', async () => {
     await storage.wipeAll()
     const { key, vault } = await storage.initDevice()

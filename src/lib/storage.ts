@@ -3,7 +3,7 @@
 import { createStore, get, set, del, clear, keys, promisifyRequest } from 'idb-keyval'
 import {
   decryptBytes, decryptJSON, deriveKey, encryptBytes, encryptJSON, fromB64, generateDataKey, generateRecoveryCode,
-  generateDeviceKey, importDataKey, normalizeRecoveryCode, PBKDF2_ITERATIONS, randomBytes, toB64, type Sealed,
+  generateDeviceKey, importDataKey, LEGACY_ITERATIONS, normalizeRecoveryCode, PBKDF2_ITERATIONS, randomBytes, toB64, type Sealed,
 } from './crypto'
 import { emptyVault, type Vault } from './types'
 import { createPasskey, prfToKey, passkeySecret, type PasskeyWrap } from './passkey'
@@ -16,7 +16,10 @@ interface Meta {
   v: 1
   mode: LockMode
   salt?: string
+  /** Iterações do PBKDF2 do código (sem valor: LEGACY_ITERATIONS). */
   iterations?: number
+  /** Iterações do código de recuperação, quando são diferentes das do código. */
+  recIterations?: number
   /** Tentativas falhadas consecutivas (para atrasar ataques de força bruta) */
   failures?: number
   lockedUntil?: number
@@ -90,6 +93,9 @@ async function registerFailure(meta: Meta): Promise<void> {
   await set(META, { ...meta, failures, lockedUntil }, store)
 }
 
+const pinIterations = (m: Meta) => m.iterations ?? LEGACY_ITERATIONS
+const recIterations = (m: Meta) => m.recIterations ?? m.iterations ?? LEGACY_ITERATIONS
+
 async function pinMeta(): Promise<Meta> {
   const meta = await getMeta()
   if (!meta || meta.mode !== 'pin' || !meta.salt) throw new Error('Sem PIN definido')
@@ -99,12 +105,20 @@ async function pinMeta(): Promise<Meta> {
 
 export async function unlockPin(pin: string): Promise<{ key: CryptoKey; vault: Vault }> {
   const meta = await pinMeta()
-  const kek = await deriveKey(pin, fromB64(meta.salt!), meta.iterations ?? PBKDF2_ITERATIONS)
+  const kek = await deriveKey(pin, fromB64(meta.salt!), pinIterations(meta))
   try {
     // Formato antigo (sem recuperação): a chave do PIN cifra os dados diretamente.
-    const key = meta.wrapPin ? await importDataKey(await decryptBytes(kek, meta.wrapPin)) : kek
+    const raw = meta.wrapPin ? await decryptBytes(kek, meta.wrapPin) : null
+    const key = raw ? await importDataKey(raw) : kek
     const vault = await loadVault(key)
-    if (meta.failures) await set(META, { ...meta, failures: 0, lockedUntil: undefined }, store)
+    if (raw && pinIterations(meta) < PBKDF2_ITERATIONS) {
+      // Cofre feito com menos iterações: volta a embrulhar a chave com o valor atual, uma vez só.
+      const salt = randomBytes(16)
+      await set(META, {
+        ...meta, failures: 0, lockedUntil: undefined, salt: toB64(salt), iterations: PBKDF2_ITERATIONS,
+        wrapPin: await encryptBytes(await deriveKey(pin, salt, PBKDF2_ITERATIONS), raw), recIterations: recIterations(meta),
+      }, store)
+    } else if (meta.failures) await set(META, { ...meta, failures: 0, lockedUntil: undefined }, store)
     return { key, vault }
   } catch {
     await registerFailure(meta)
@@ -116,11 +130,18 @@ export async function unlockPin(pin: string): Promise<{ key: CryptoKey; vault: V
 export async function unlockRecovery(code: string): Promise<{ key: CryptoKey; vault: Vault }> {
   const meta = await pinMeta()
   if (!meta.wrapRec || !meta.recSalt) throw new Error('Sem código de recuperação')
-  const kek = await deriveKey(normalizeRecoveryCode(code), fromB64(meta.recSalt), meta.iterations ?? PBKDF2_ITERATIONS)
+  const kek = await deriveKey(normalizeRecoveryCode(code), fromB64(meta.recSalt), recIterations(meta))
   try {
-    const key = await importDataKey(await decryptBytes(kek, meta.wrapRec))
+    const raw = await decryptBytes(kek, meta.wrapRec)
+    const key = await importDataKey(raw)
     const vault = await loadVault(key)
-    if (meta.failures) await set(META, { ...meta, failures: 0, lockedUntil: undefined }, store)
+    if (recIterations(meta) < PBKDF2_ITERATIONS) {
+      const recSalt = randomBytes(16)
+      await set(META, {
+        ...meta, failures: 0, lockedUntil: undefined, recSalt: toB64(recSalt), recIterations: PBKDF2_ITERATIONS,
+        wrapRec: await encryptBytes(await deriveKey(normalizeRecoveryCode(code), recSalt, PBKDF2_ITERATIONS), raw),
+      }, store)
+    } else if (meta.failures) await set(META, { ...meta, failures: 0, lockedUntil: undefined }, store)
     return { key, vault }
   } catch {
     await registerFailure(meta)
@@ -135,7 +156,7 @@ export async function unlockRecovery(code: string): Promise<{ key: CryptoKey; va
 export async function enablePasskey(pin: string, label: string): Promise<void> {
   const meta = await pinMeta()
   if (!meta.wrapPin) throw new Error('Formato antigo: muda o código primeiro')
-  const kek = await deriveKey(pin, fromB64(meta.salt!), meta.iterations ?? PBKDF2_ITERATIONS)
+  const kek = await deriveKey(pin, fromB64(meta.salt!), pinIterations(meta))
   let raw: Uint8Array<ArrayBuffer>
   try { raw = await decryptBytes(kek, meta.wrapPin) } catch { throw new Error('PIN incorreto') }
   const { wrap, prf } = await createPasskey(label)
@@ -257,9 +278,9 @@ export async function setPin(oldKey: CryptoKey, vault: Vault, pin: string): Prom
   const salt = randomBytes(16)
   const recSalt = randomBytes(16)
   const recoveryCode = generateRecoveryCode()
-  const wrapPin = await encryptBytes(await deriveKey(pin, salt), raw)
-  const wrapRec = await encryptBytes(await deriveKey(normalizeRecoveryCode(recoveryCode), recSalt), raw)
-  const meta: Meta = { v: 1, mode: 'pin', salt: toB64(salt), iterations: PBKDF2_ITERATIONS, wrapPin, wrapRec, recSalt: toB64(recSalt) }
+  const wrapPin = await encryptBytes(await deriveKey(pin, salt, PBKDF2_ITERATIONS), raw)
+  const wrapRec = await encryptBytes(await deriveKey(normalizeRecoveryCode(recoveryCode), recSalt, PBKDF2_ITERATIONS), raw)
+  const meta: Meta = { v: 1, mode: 'pin', salt: toB64(salt), iterations: PBKDF2_ITERATIONS, recIterations: PBKDF2_ITERATIONS, wrapPin, wrapRec, recSalt: toB64(recSalt) }
   await rekey(oldKey, key, vault, [[META, meta]], [DEVICE_KEY])
   return { key, recoveryCode }
 }
@@ -296,15 +317,18 @@ export async function wipeAll(): Promise<void> {
 /** Cópia de segurança cifrada com uma palavra-passe escolhida no momento. */
 export async function exportBackup(vault: Vault, password: string): Promise<string> {
   const salt = randomBytes(16)
-  const key = await deriveKey(password, salt)
+  const key = await deriveKey(password, salt, PBKDF2_ITERATIONS)
   const sealed = await encryptJSON(key, vault)
   return JSON.stringify({ format: 'notas-backup', v: 1, salt: toB64(salt), iterations: PBKDF2_ITERATIONS, ...sealed })
 }
 
 export async function importBackup(text: string, password: string): Promise<Vault> {
-  const data = JSON.parse(text) as { format: string; salt: string; iterations: number } & Sealed
+  const data = JSON.parse(text) as { format: string; salt: string; iterations?: number } & Sealed
   if (data.format !== 'notas-backup') throw new Error('Ficheiro inválido')
-  const key = await deriveKey(password, fromB64(data.salt), data.iterations)
+  const iterations = data.iterations ?? LEGACY_ITERATIONS
+  // Um ficheiro alterado não pode pôr a app a calcular sem fim (nem a enfraquecer a cifra).
+  if (!Number.isInteger(iterations) || iterations < 100_000 || iterations > 5_000_000) throw new Error('Ficheiro inválido')
+  const key = await deriveKey(password, fromB64(data.salt), iterations)
   const v = await decryptJSON<Vault>(key, data)
   const base = emptyVault()
   return { ...base, ...v, settings: { ...base.settings, ...v.settings } }

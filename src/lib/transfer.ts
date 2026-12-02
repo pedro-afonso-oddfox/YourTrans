@@ -1,7 +1,7 @@
 // Passar os dados para outro aparelho por códigos QR animados, sem servidor.
 // Os dados (sem fotos) são comprimidos, cifrados com um código curto que se escreve à mão
 // no outro aparelho, e partidos em pedaços. Quem filmar o ecrã sem o código não consegue lê-los.
-import { decryptBytes, deriveKey, encryptBytes, fromB64, generateRecoveryCode, normalizeRecoveryCode, randomBytes, toB64 } from './crypto'
+import { decryptBytes, deriveKey, LEGACY_ITERATIONS, encryptBytes, fromB64, generateRecoveryCode, normalizeRecoveryCode, randomBytes, toB64 } from './crypto'
 import { emptyVault, type Vault } from './types'
 
 export const FRAME_PREFIX = 'CS1'
@@ -13,6 +13,12 @@ async function pipe(data: Uint8Array<ArrayBuffer>, stream: CompressionStream | D
   return new Uint8Array(await out.arrayBuffer())
 }
 
+/**
+ * O formato dos QR não leva o número de iterações: fica fixo, para que um aparelho com uma versão
+ * mais antiga da app continue a conseguir receber.
+ */
+const TRANSFER_ITERATIONS = LEGACY_ITERATIONS
+
 export function newTransferCode(): string {
   // 12 caracteres (60 bits): mesmo quem filme o ecrã não consegue adivinhar o código.
   return generateRecoveryCode(12)
@@ -23,7 +29,7 @@ export async function packVault(vault: Vault, code: string): Promise<string[]> {
   const json = new TextEncoder().encode(JSON.stringify(vault))
   const zipped = await pipe(json, new CompressionStream('gzip'))
   const salt = randomBytes(16)
-  const key = await deriveKey(normalizeRecoveryCode(code), salt)
+  const key = await deriveKey(normalizeRecoveryCode(code), salt, TRANSFER_ITERATIONS)
   const sealed = await encryptBytes(key, zipped)
   const blob = `${toB64(salt)}.${sealed.iv}.${sealed.ct}`
   const id = toB64(randomBytes(3))
@@ -59,7 +65,7 @@ export class Collector {
 export async function unpackVault(blob: string, code: string): Promise<Vault> {
   const [salt, iv, ct] = blob.split('.')
   if (!salt || !iv || !ct) throw new Error('Dados incompletos')
-  const key = await deriveKey(normalizeRecoveryCode(code), fromB64(salt))
+  const key = await deriveKey(normalizeRecoveryCode(code), fromB64(salt), TRANSFER_ITERATIONS)
   const zipped = await decryptBytes(key, { iv, ct })
   const v = JSON.parse(new TextDecoder().decode(await pipe(zipped, new DecompressionStream('gzip')))) as Vault
   const base = emptyVault()

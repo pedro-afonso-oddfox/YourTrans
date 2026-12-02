@@ -1,10 +1,21 @@
 # Cabeçalhos de segurança e cache, aplicados pelo Worker da Cloudflare que serve casulo.space.
+# (Os comentários ficam aqui fora: dentro de um bloco seriam lidos como cabeçalhos.)
+# - Permissions-Policy: câmara (QR), localização (SOS, mapa) e microfone (treino de voz, analisado no
+#   aparelho e nunca gravado) só para a própria app; tudo o resto desligado.
+# - Content-Security-Policy: complementa a do index.html (vite.config.ts) com o que uma <meta> não
+#   consegue fazer: nenhum site abre o Casulo numa moldura (clickjacking), sem plugins, sem pedidos em http.
+# - Cross-Origin-Opener-Policy: outra janela aberta a partir de um site estranho não mexe nesta.
+# - Cross-Origin-Resource-Policy: os ficheiros do Casulo só são usados pelo próprio Casulo.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
-  Permissions-Policy: camera=(self), geolocation=(self), microphone=(), payment=(), usb=(), interest-cohort=()
+  Permissions-Policy: camera=(self), geolocation=(self), microphone=(self), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-site
+  X-Permitted-Cross-Domain-Policies: none
 
 /sw.js
   Cache-Control: no-cache

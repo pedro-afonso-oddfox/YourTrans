@@ -2,7 +2,14 @@
 const enc = new TextEncoder()
 const dec = new TextDecoder()
 
-export const PBKDF2_ITERATIONS = 310_000
+/**
+ * Iterações do PBKDF2 para tudo o que é novo (código, recuperação, cópias de segurança):
+ * 600 000 com SHA-256, o valor recomendado pela OWASP. Quem roubasse os dados cifrados teria de
+ * gastar o dobro do trabalho por cada tentativa.
+ */
+export const PBKDF2_ITERATIONS = 600_000
+/** Valor antigo. Continua a servir para abrir o que já foi gravado sem o número de iterações. */
+export const LEGACY_ITERATIONS = 310_000
 
 export function randomBytes(n: number): Uint8Array<ArrayBuffer> {
   return crypto.getRandomValues(new Uint8Array(n))
@@ -27,7 +34,7 @@ export function generateDeviceKey(): Promise<CryptoKey> {
 }
 
 /** Deriva a chave a partir do PIN/palavra-passe. */
-export async function deriveKey(secret: string, salt: Uint8Array<ArrayBuffer>, iterations = PBKDF2_ITERATIONS): Promise<CryptoKey> {
+export async function deriveKey(secret: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveKey'])
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },

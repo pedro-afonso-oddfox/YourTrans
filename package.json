@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "node scripts/paginas-legais.mjs && tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run && node --test server/server.test.mjs server/moderation.test.mjs server/privacy.test.mjs server/worker.test.mjs",
+    "test": "vitest run && node --test server/server.test.mjs server/moderation.test.mjs server/privacy.test.mjs server/worker.test.mjs server/security.test.mjs",
     "server": "node server/index.mjs",
     "cap:sync": "npm run build && npx cap sync",
     "cap:android": "npm run cap:sync && npx cap open android",
@@ -55,7 +55,7 @@
     "typescript-eslint": "^8.72.2",
     "vite": "^7.3.7",
     "vite-plugin-pwa": "^1.3.0",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.5"

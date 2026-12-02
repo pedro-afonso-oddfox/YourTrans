@@ -79,7 +79,7 @@ const VOUCHER_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const newCode = () => 'CSL-' + [...globalThis.crypto.getRandomValues(new Uint8Array(8))].map(b => VOUCHER_ALPHABET[b % VOUCHER_ALPHABET.length]).join('').replace(/(.{4})(.{4})/, '$1-$2')
 
 /**
- * ctx: { db, json, readBody, moderator, logAction, limited, visitorKey, flagsFor, decide, entities }.
+ * ctx: { db, json, readBody, moderator, logAction, limited, visitorKey, flagsFor, decide, authBlocked, authFailed, entities }.
  * Devolve as leituras públicas, as rotas e o que core.mjs precisa para as entidades.
  */
 export function initPlans(ctx) {
@@ -224,8 +224,9 @@ export function initPlans(ctx) {
     const ent = path.match(/^\/api\/entity\/(me|profile|jobs|delete-job|report|redeem)$/)
     if (ent) {
       if (await limited(ip)) return json(req, 429, { error: 'Demasiados pedidos. Tenta mais tarde.' })
+      if (await ctx.authBlocked(ip)) return json(req, 429, { error: 'Demasiados pedidos. Tenta mais tarde.' })
       const body = await readBody(req)
-      if (!(await entityAuth(body))) return json(req, 401, { error: 'Chave inválida' })
+      if (!(await entityAuth(body))) { await ctx.authFailed(ip); return json(req, 401, { error: 'Chave inválida' }) }
       const row = await entityRow(body.id)
       if (!row) return json(req, 404, { error: 'Entidade não encontrada' })
       const plan = await activePlan(body.id)
