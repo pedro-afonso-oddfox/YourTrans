@@ -2659,5 +2659,13 @@
 "A ligação é feita diretamente entre o teu aparelho e a Google. A autorização dura no máximo uma hora, é usada uma vez e é apagada; não é guardada nem passa pelos nossos servidores. Nunca vemos o teu calendário.": "La connexion se fait directement entre ton appareil et Google. L'autorisation dure au maximum une heure, sert une fois puis est supprimée ; elle n'est pas conservée et ne passe pas par nos serveurs. Nous ne voyons jamais ton agenda.",
 "Só ficam no Casulo os eventos que escolhes, cifrados no aparelho como os outros lembretes e consultas. O resto do calendário não é guardado.": "Seuls les événements que tu choisis restent dans Casulo, chiffrés sur l'appareil comme tes autres rappels et rendez-vous. Le reste de l'agenda n'est pas conservé.",
 "O uso e a transferência de informação recebida das APIs da Google cumprem a Política de Dados do Utilizador dos Serviços de API da Google, incluindo os requisitos de Uso Limitado. Não usamos estes dados para publicidade nem para treinar modelos de IA, não os vendemos e não os passamos a ninguém.": "L'utilisation et le transfert des informations reçues des API Google respectent la Règle relative aux données utilisateur dans les services d'API Google, y compris les exigences d'utilisation limitée. Nous n'utilisons pas ces données pour la publicité ni pour entraîner des modèles d'IA, nous ne les vendons pas et ne les transmettons à personne.",
-"Podes retirar o acesso quando quiseres em myaccount.google.com/permissions (ou nas definições do telemóvel, para o calendário do telemóvel).": "Tu peux retirer l'accès à tout moment sur myaccount.google.com/permissions (ou dans les réglages du téléphone, pour l'agenda du téléphone)."
+"Podes retirar o acesso quando quiseres em myaccount.google.com/permissions (ou nas definições do telemóvel, para o calendário do telemóvel).": "Tu peux retirer l'accès à tout moment sur myaccount.google.com/permissions (ou dans les réglages du téléphone, pour l'agenda du téléphone).",
+"Estás a poupar dados: o mapa só abre quando pedires. A lista continua disponível.": "Tu économises des données : la carte ne s'ouvre que quand tu le demandes. La liste reste disponible.",
+"Mostrar o mapa": "Afficher la carte",
+"Dados móveis e bateria": "Données mobiles et batterie",
+"Poupar dados": "Économiser des données",
+"Automático (ligado pelo telemóvel)": "Automatique (activé par le téléphone)",
+"Automático (segue o telemóvel)": "Automatique (suit le téléphone)",
+"Sempre ligado": "Toujours activé",
+"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "En économisant des données, la carte ne s'ouvre que lorsque tu touches « Afficher la carte » et les listes de la communauté sont gardées plus longtemps avant d'être redemandées. Tes notes fonctionnent toujours sans internet."
 }

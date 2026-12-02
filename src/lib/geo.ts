@@ -37,7 +37,9 @@ export function locateOnce(): Promise<LatLng> {
     navigator.geolocation.getCurrentPosition(
       p => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
       err => reject(err),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+      // Para ver o que há por perto chega a posição pela rede (Wi-Fi e antenas): o GPS de alta
+      // precisão gasta muito mais bateria. Uma posição dos últimos 5 minutos serve.
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 5 * 60_000 },
     )
   })
 }

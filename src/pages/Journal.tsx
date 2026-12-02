@@ -201,9 +201,20 @@ function useReminderNotifications(vault: Vault) {
         }
       }
     }
-    tick()
-    const t = window.setInterval(tick, 30_000)
-    return () => window.clearInterval(t)
+    // Em vez de verificar de 30 em 30 segundos, acorda só à hora do próximo lembrete
+    // (e ao voltar à app, porque os telemóveis atrasam temporizadores em segundo plano).
+    let t = 0
+    const schedule = () => {
+      window.clearTimeout(t)
+      tick()
+      const now = Date.now()
+      const next = Math.min(...vault.reminders.map(r => new Date(r.next).getTime()).filter(x => x > now))
+      if (Number.isFinite(next)) t = window.setTimeout(schedule, Math.min(next - now + 500, 2 ** 31 - 1))
+    }
+    const onVis = () => { if (!document.hidden) schedule() }
+    schedule()
+    document.addEventListener('visibilitychange', onVis)
+    return () => { window.clearTimeout(t); document.removeEventListener('visibilitychange', onVis) }
   }, [vault.reminders, vault.settings.discreetNotifications, vault.settings.pushReminders])
 }
 

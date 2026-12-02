@@ -2,7 +2,7 @@
   "appId": "space.casulo.app",
   "appName": "Casulo",
   "webDir": "dist",
-  "loggingBehavior": "debug",
+  "loggingBehavior": "none",
   "android": {
     "allowMixedContent": false,
     "captureInput": false,

@@ -2931,5 +2931,13 @@
 "A ligação é feita diretamente entre o teu aparelho e a Google. A autorização dura no máximo uma hora, é usada uma vez e é apagada; não é guardada nem passa pelos nossos servidores. Nunca vemos o teu calendário.": "The connection goes straight between your device and Google. The authorisation lasts at most one hour, is used once and then deleted; it is not stored and does not go through our servers. We never see your calendar.",
 "Só ficam no Casulo os eventos que escolhes, cifrados no aparelho como os outros lembretes e consultas. O resto do calendário não é guardado.": "Only the events you choose stay in Casulo, encrypted on the device like your other reminders and appointments. The rest of your calendar is not stored.",
 "O uso e a transferência de informação recebida das APIs da Google cumprem a Política de Dados do Utilizador dos Serviços de API da Google, incluindo os requisitos de Uso Limitado. Não usamos estes dados para publicidade nem para treinar modelos de IA, não os vendemos e não os passamos a ninguém.": "Casulo's use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements. We do not use this data for advertising or to train AI models, we do not sell it and we do not pass it on to anyone.",
-"Podes retirar o acesso quando quiseres em myaccount.google.com/permissions (ou nas definições do telemóvel, para o calendário do telemóvel).": "You can remove access at any time at myaccount.google.com/permissions (or in your phone settings, for the phone calendar)."
+"Podes retirar o acesso quando quiseres em myaccount.google.com/permissions (ou nas definições do telemóvel, para o calendário do telemóvel).": "You can remove access at any time at myaccount.google.com/permissions (or in your phone settings, for the phone calendar).",
+"Estás a poupar dados: o mapa só abre quando pedires. A lista continua disponível.": "You're saving data: the map only opens when you ask. The list is still available.",
+"Mostrar o mapa": "Show the map",
+"Dados móveis e bateria": "Mobile data and battery",
+"Poupar dados": "Save data",
+"Automático (ligado pelo telemóvel)": "Automatic (turned on by your phone)",
+"Automático (segue o telemóvel)": "Automatic (follows your phone)",
+"Sempre ligado": "Always on",
+"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "While saving data, the map only opens when you tap \"Show the map\" and community lists are kept longer before being fetched again. Your records always work without internet."
 }

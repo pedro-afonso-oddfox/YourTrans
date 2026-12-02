@@ -7,6 +7,7 @@ import type { EntityProfile, SealCommitment, SealEntity, SealQuestion, SealStatu
 import type { OrgSize, PlanId, ServiceKind } from '../data/plans'
 import { ensureCommunityTerms } from './terms'
 import { tr } from '../i18n'
+import { savingData } from './dataSaver'
 
 /** Servidor da comunidade (Render, Frankfurt). VITE_API_URL sobrepõe-se; "off" desliga. */
 const RAW = (import.meta.env.VITE_API_URL as string | undefined) || 'https://casulo-comunidade.onrender.com'
@@ -25,8 +26,11 @@ let author: string | undefined
 export function setAuthor(id: string | undefined) { author = id }
 const SIGNED = new Set(['/api/stories', '/api/replies', '/api/reviews', '/api/stage-reviews', '/api/seal-reviews', '/api/places', '/api/events', '/api/employers'])
 
-/** Leituras recentes (1 minuto): mudar de separador não volta a gastar dados nem a esperar pelo servidor. */
-const CACHE_MS = 60_000
+/**
+ * Leituras recentes (3 minutos, 15 a poupar dados): mudar de separador ou voltar atrás não volta
+ * a gastar dados nem a esperar pelo servidor. Um envio esquece-as logo (ver req).
+ */
+const cacheMs = () => (savingData() ? 15 : 3) * 60_000
 const cache = new Map<string, { at: number; data: Promise<unknown> }>()
 /** O servidor gratuito pode demorar a acordar; mais do que isto e desistimos com uma mensagem. */
 const TIMEOUT_MS = 25_000
@@ -59,7 +63,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
     return send<T>(path, init)
   }
   const hit = cache.get(path)
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data as Promise<T>
+  if (hit && Date.now() - hit.at < cacheMs()) return hit.data as Promise<T>
   const data = send<T>(path, init)
   cache.set(path, { at: Date.now(), data })
   data.catch(() => cache.delete(path))
