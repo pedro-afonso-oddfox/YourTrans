@@ -15,7 +15,7 @@ envia à comunidade.
 | E-mail de contacto | Só no pedido de mentoria e no registo de uma entidade para o Selo | Sim (é um contacto) | Função da app (a moderação faz a ligação) | Sim |
 | Sugestões "Procurei e não encontrei" (texto, zona da app, país) | Quando a pessoa envia | Não | Melhorar a app | Sim |
 
-Não se recolhe: localização da pessoa (o SOS envia-a por SMS aos contactos dela, sem passar por nós; a localização de um local seguro é a do local), fotos, contactos, diário, lembretes, identificadores de publicidade, dados de utilização, diagnósticos ou registos de falhas.
+Não se recolhe: calendário (o calendário do telemóvel é lido no aparelho, só quando a pessoa toca em "Do calendário do telemóvel", e só ficam no cofre os eventos que ela escolhe; nada é enviado), som do microfone (treino de voz analisado no aparelho, nunca gravado), localização da pessoa (o SOS envia-a por SMS aos contactos dela, sem passar por nós; a localização de um local seguro é a do local), fotos, contactos, diário, lembretes, identificadores de publicidade, dados de utilização, diagnósticos ou registos de falhas.
 O endereço IP é usado só em memória, como impressão irreversível, até 24 horas, para limitar abusos (tratamento efémero, não declarado como recolha).
 
 ---
@@ -65,7 +65,7 @@ Resultado esperado: 13+ ou 16+, conforme o cálculo da Apple. Aceitar o que o qu
 
 > Casulo is a support app for trans and non-binary people, built in Portugal. There is no account: tap "I'm a trans person" (or "I support someone trans"), then follow the short setup.
 >
-> Native features: local notifications for medication/test reminders (scheduled on device, no server), alternate app icon chosen by the user in Settings (UIApplication.setAlternateIconName, the system alert is shown), privacy screen in the app switcher, share sheet for exported letters, backups and calendar files, camera to scan a QR code when moving data between devices, location only when the user presses SOS (it opens the Messages composer with the location; nothing is sent automatically) or to show nearby safe places. All personal data is encrypted on device with AES-256; we have no server copy.
+> Native features: local notifications for medication/test reminders (scheduled on device, no server), alternate app icon chosen by the user in Settings (UIApplication.setAlternateIconName, the system alert is shown), privacy screen in the app switcher, share sheet for exported letters, backups and calendar files, camera to scan a QR code when moving data between devices, location only when the user presses SOS (it opens the Messages composer with the location; nothing is sent automatically) or to show nearby safe places, calendar read access only when the user taps "From my phone calendar" in Health › My treatment › Appointments (upcoming events are listed on the device, the user picks which to copy into the app, nothing is uploaded), microphone only for voice training (pitch is analysed on the device and never recorded). The Reminders purpose strings exist only because the calendar library links EventKit; the app never requests Reminders access. All personal data is encrypted on device with AES-256; we have no server copy.
 >
 > User-generated content (guideline 1.2): before the first post, users must accept the terms (https://casulo.space/termos/) with zero tolerance for objectionable content. Every post goes through an automatic filter and doubtful content is held for human moderation. Every story, reply and comment has "Report" and "Block". Reports are reviewed within 24 hours and the content and its author are removed. Contact: privacidade@casulo.space.
 >
@@ -108,6 +108,23 @@ Não marcar: localização, fotos, contactos, mensagens, ficheiros, calendário,
 | Permissão de alarmes exatos | Não usa (removida no manifesto) |
 | Localização em segundo plano | Não usa |
 | Serviço em primeiro plano | Não usa |
+
+## Permissões pedidas (para conferir antes de cada envio)
+
+| Permissão | Android | iOS | Quando é pedida |
+|---|---|---|---|
+| Notificações | POST_NOTIFICATIONS | (pedido do sistema) | Ao criar o primeiro lembrete |
+| Câmara | CAMERA | NSCameraUsageDescription | Ao ler o QR para passar dados de outro aparelho |
+| Localização (só em uso) | ACCESS_COARSE/FINE_LOCATION | NSLocationWhenInUse… | SOS e locais seguros perto |
+| Microfone | RECORD_AUDIO | NSMicrophoneUsageDescription | Treino de voz |
+| Fotos | (seletor do sistema, sem permissão) | NSPhotoLibrary… | Juntar fotos ao diário, guardar imagens |
+| **Calendário (só leitura)** | READ_CALENDAR | NSCalendarsFullAccess… | "Do calendário do telemóvel", em Saúde › Consultas |
+| Face ID | – | NSFaceIDUsageDescription | Ainda não usado (preparado) |
+| Lembretes do iOS | – | NSReminders… (só o texto) | Nunca: existe porque o plugin do calendário liga o EventKit |
+
+Não há: alarmes exatos, localização em segundo plano, contactos, SMS, registo de chamadas, acesso a todos os ficheiros. O READ_CALENDAR não é uma permissão restrita no Google Play (não precisa de formulário de declaração).
+
+A ligação direta ao Google Calendar (botão "Ligar ao Google Calendar") só existe no site; nas apps está escondida, porque a Google não deixa iniciar sessão dentro de apps. Por isso **as apps das lojas não precisam da verificação de OAuth da Google**.
 
 ## Google Play: classificação de conteúdo (IARC)
 

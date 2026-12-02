@@ -8,3 +8,5 @@
 "NSFaceIDUsageDescription" = "Um Casulo mit Face ID statt mit deinem Code zu entsperren.";
 "NSCalendarsFullAccessUsageDescription" = "Um Termine und Untersuchungen aus deinem Kalender anzuzeigen, damit du auswählst, welche übernommen werden. Nur bevorstehende Termine werden auf diesem Gerät gelesen, nichts wird gesendet.";
 "NSCalendarsUsageDescription" = "Um Termine und Untersuchungen aus deinem Kalender anzuzeigen, damit du auswählst, welche übernommen werden. Nur bevorstehende Termine werden auf diesem Gerät gelesen, nichts wird gesendet.";
+"NSRemindersFullAccessUsageDescription" = "Casulo hat eigene Erinnerungen und liest oder ändert deine iPhone-Erinnerungen nicht.";
+"NSRemindersUsageDescription" = "Casulo hat eigene Erinnerungen und liest oder ändert deine iPhone-Erinnerungen nicht.";

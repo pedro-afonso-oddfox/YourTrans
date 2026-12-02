@@ -1,7 +1,7 @@
 # Fichas da App Store e do Google Play (PT e EN)
 
 Copiar e colar no App Store Connect e na Play Console. Os limites de caracteres estão entre parênteses.
-Capturas: `npm run capturas` gera-as em `store/capturas/<pt|en>/` (iphone-*.png 1290×2796, android-*.png 1080×1920); a cópia pronta está na pasta partilhada do projeto, em app-trans/lojas/capturas/.
+Capturas (8 por língua, a 6.ª é "Consultas", nova em dezembro de 2026): `npm run capturas` gera-as em `store/capturas/<pt|en>/` (iphone-*.png 1290×2796, android-*.png 1080×1920); a cópia pronta está na pasta partilhada do projeto, em app-trans/lojas/capturas/.
 Gráficos do Google Play em `store/graficos/` (ícone 512×512 e imagem de destaque 1024×500).
 
 ## Endereços (iguais nas duas lojas)
@@ -52,12 +52,18 @@ SAÚDE
 • Profissionais e etapas avaliados pela comunidade ("trataram-me pelo nome certo?").
 • Rastreios pensados pelos órgãos que tens, não pelo sexo registado.
 • Preparação de consultas e um resumo para levar ao/à médico/a.
+• Traz consultas e exames do calendário do telemóvel ou das mensagens do SNS 24. Lido no aparelho, nada é enviado.
 
 DIÁRIO E LEMBRETES
 • Diário privado com fotos cifradas, momentos de euforia e linha do tempo.
 • Lembretes de hormonas, análises e consultas, agendados no próprio telemóvel.
 • Registo de efeitos para mostrar à equipa de saúde.
 • Ensaio de nome: vê e ouve o teu nome e pronomes em situações do dia a dia.
+• Treino de voz: o som é analisado no telemóvel e nunca é gravado.
+
+À TUA MANEIRA
+• Atalhos no início que aprendem o que usas mais, e que podes fixar ou desligar.
+• Estilos de cor inspirados na bandeira trans.
 
 SEGURANÇA E COMUNIDADE
 • Botão SOS: envia a tua localização às pessoas de confiança e liga para o 112.
@@ -104,12 +110,18 @@ HEALTH
 • Professionals and pathway stages rated by the community ("did they use my name?").
 • Screening reminders based on the organs you have, not the sex on your record.
 • Appointment preparation and a summary to take to your doctor.
+• Bring in appointments and tests from your phone calendar or from health service text messages. Read on your device, nothing is sent.
 
 JOURNAL AND REMINDERS
 • A private journal with encrypted photos, euphoria moments and a timeline.
 • Reminders for hormones, blood tests and appointments, scheduled on your phone.
 • An effects log to show your care team.
 • Name practice: see and hear your name and pronouns in everyday situations.
+• Voice training: sound is analysed on your phone and never recorded.
+
+YOUR WAY
+• Home shortcuts that learn what you use most, which you can pin or turn off.
+• Colour styles inspired by the trans flag.
 
 SAFETY AND COMMUNITY
 • SOS button: sends your location to trusted contacts and calls emergency services.

@@ -2,6 +2,8 @@
 
 Tudo o resto está pronto no código e nos textos. Por ordem:
 
+> Revisto a 1 de dezembro de 2026: a versão nativa compila com o main atual (atalhos, cores, calendário e SNS 24 incluídos), as fichas e as capturas foram atualizadas (8 capturas por língua).
+
 ## 1. Contas de developer (esta semana)
 
 - [ ] **Apple Developer Program** (developer.apple.com/programs › Enroll), 99 USD por ano.
@@ -15,7 +17,7 @@ Tudo o resto está pronto no código e nos textos. Por ordem:
 
 ## 2. Na Cloudflare e no Render (5 minutos)
 
-- [ ] Render › casulo-comunidade › Environment › `ALLOWED_ORIGIN`: acrescentar `,https://localhost,capacitor://localhost` (a app nativa precisa disto para falar com a comunidade). O `render.yaml` já tem o valor novo.
+- [ ] Render › casulo-comunidade › Environment › `ALLOWED_ORIGIN`: confirmar que tem `,https://localhost,capacitor://localhost` no fim (a app nativa precisa disto para falar com a comunidade). Sem isto, a comunidade não carrega dentro das apps. O `render.yaml` já tem o valor novo.
 - [ ] (Opcional) Criar `suporte@casulo.space` no Email Routing. Por agora as páginas usam `privacidade@casulo.space`.
 
 ## 3. Compromisso de moderação

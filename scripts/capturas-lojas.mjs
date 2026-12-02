@@ -16,10 +16,13 @@ const scenes = [
   { route: 'percurso/saude', pt: 'O teu percurso de saúde, explicado', en: 'Your healthcare journey, explained', sub: { pt: 'Consultas, relatórios, hormonas e cirurgias, com o que esperar.', en: 'Appointments, reports, hormones and surgery, with what to expect.' } },
   { route: 'nome', prep: async (p, lang) => { await p.locator('input').first().fill('Alex'); await p.keyboard.press('Enter'); await p.waitForTimeout(600) }, pt: 'Ensaia o teu nome', en: 'Try out your name', sub: { pt: 'Vê e ouve o teu nome e pronomes no dia a dia.', en: 'See and hear your name and pronouns in everyday life.' } },
   { route: 'diario', prep: async (p, lang) => {
+    const later = p.getByRole('button', { name: lang === 'en' ? 'Not now' : 'Agora não' }).first()
+    if (await later.count()) { await later.click(); await p.waitForTimeout(400) }
     await p.getByText(lang === 'en' ? 'Moment of euphoria' : 'Momento de euforia').first().click(); await p.waitForTimeout(600)
     await p.locator('textarea').fill(lang === 'en' ? 'A colleague used my name without hesitating today ✨' : 'Hoje uma colega chamou-me pelo nome certo sem hesitar ✨')
     await p.getByRole('button', { name: lang === 'en' ? 'Save' : 'Guardar' }).click(); await p.waitForTimeout(900)
   }, pt: 'Diário e lembretes privados', en: 'A private journal and reminders', sub: { pt: 'Momentos de euforia, efeitos e fotos, cifrados no teu telemóvel.', en: 'Euphoria moments, effects and photos, encrypted on your phone.' } },
+  { route: 'saude?tab=tratamento&sub=consultas', name: 'consultas', pt: 'Consultas e exames no mesmo sítio', en: 'Appointments and tests in one place', sub: { pt: 'Traz-os do calendário do telemóvel ou do SNS 24, sem sair do aparelho.', en: 'Bring them in from your phone calendar, without leaving your device.' } },
   { route: 'ajuda', pt: 'Ajuda num toque', en: 'Help in one tap', sub: { pt: 'SOS para pessoas de confiança, linhas de apoio e associações.', en: 'SOS to trusted contacts, helplines and organisations.' } },
   { route: 'privacidade', pt: 'Sem conta. Sem rastreio.', en: 'No account. No tracking.', sub: { pt: 'O que registas fica só no teu aparelho, cifrado.', en: 'What you record stays on your device, encrypted.' } },
 ]
@@ -82,7 +85,7 @@ for (const lang of ['pt', 'en']) {
     await p.evaluate(() => scrollTo(0, 0))
     const shot = await p.screenshot()
     for (const [name, size] of Object.entries(sizes)) {
-      await writeFile(`store/capturas/${lang}/${name}-${String(i).padStart(2, '0')}-${scene.route.replace('/', '-') || 'hoje'}.png`, await frame(browser, shot, scene, lang, size))
+      await writeFile(`store/capturas/${lang}/${name}-${String(i).padStart(2, '0')}-${scene.name ?? (scene.route.replace('/', '-') || 'hoje')}.png`, await frame(browser, shot, scene, lang, size))
     }
   }
   await ctx.close()

@@ -8,3 +8,5 @@
 "NSFaceIDUsageDescription" = "Para desbloquear Casulo con Face ID en lugar del código.";
 "NSCalendarsFullAccessUsageDescription" = "Para mostrar las citas y pruebas de tu calendario y que elijas cuáles traer. Solo se leen los próximos eventos, en este dispositivo, y no se envía nada.";
 "NSCalendarsUsageDescription" = "Para mostrar las citas y pruebas de tu calendario y que elijas cuáles traer. Solo se leen los próximos eventos, en este dispositivo, y no se envía nada.";
+"NSRemindersFullAccessUsageDescription" = "Casulo tiene sus propios recordatorios y no lee ni cambia los Recordatorios del iPhone.";
+"NSRemindersUsageDescription" = "Casulo tiene sus propios recordatorios y no lee ni cambia los Recordatorios del iPhone.";
