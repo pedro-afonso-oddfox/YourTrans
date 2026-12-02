@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só ligações cifradas (HTTPS) e só certificados das autoridades do sistema: um certificado
+     instalado à mão no telemóvel (por exemplo, por quem quer espiar o tráfego) não é aceite. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

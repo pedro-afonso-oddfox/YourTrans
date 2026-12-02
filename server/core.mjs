@@ -25,6 +25,23 @@ const K_ANON = 5 // mínimo de relatos para mostrar uma estatística
 const REPORTS_TO_HIDE_AUTO = 2
 const REPORTS_TO_HIDE = 3
 const MAX_BODY = 16_384
+/** Tentativas de entrada falhadas (moderação ou painel de entidade) por ligação e por hora. */
+const AUTH_FAILURES = 10
+/** Ligações diferentes lembradas para os limites; acima disto, a memória é limpa (evita esgotá-la). */
+const MAX_TRACKED = 50_000
+
+/**
+ * Cabeçalhos de segurança de todas as respostas. As respostas da API são só dados: não podem ser
+ * abertas numa moldura nem correr nada no browser.
+ */
+const SECURITY_HEADERS = {
+  'referrer-policy': 'no-referrer',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'cross-origin-opener-policy': 'same-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+}
 /** Tipos que só a equipa lê: nunca são publicados. */
 const RECEIVED_ONLY = new Set(['incident', 'wish', 'planRequest'])
 
@@ -40,6 +57,9 @@ export const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS mod_log (at TEXT NOT NULL, moderator TEXT NOT NULL, action TEXT NOT NULL, submission_id TEXT, type TEXT)',
   'CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS banned (author TEXT PRIMARY KEY, at TEXT NOT NULL, moderator TEXT NOT NULL)',
+  // Quem já deu apoio a cada testemunho hoje (o mesmo código diário das denúncias), para não se
+  // poder inflacionar o contador. Apagado todos os dias.
+  'CREATE TABLE IF NOT EXISTS supporters (story_id TEXT NOT NULL, supporter TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (story_id, supporter))',
 ]
 // Colunas acrescentadas depois da primeira versão (bases de dados já existentes).
 const LATER_COLUMNS = {
@@ -124,20 +144,31 @@ export async function createApp({ db, env = {}, modHtml = () => '' }) {
   let salt = randomId(16)
   let saltDay = new Date().toDateString()
   const hits = new Map()
+  const authFails = new Map()
   /** Código da ligação de hoje: o IP misturado com um sal que muda todos os dias e nunca é guardado. */
   async function visitorKey(ip) {
     const today = new Date().toDateString()
-    if (today !== saltDay) { salt = randomId(16); saltDay = today; hits.clear() }
+    if (today !== saltDay) { salt = randomId(16); saltDay = today; hits.clear(); authFails.clear() }
     return b64u(await sha256(salt + '|' + ip))
   }
-  async function limited(ip) {
-    const key = await visitorKey(ip)
+  /** Junta um momento à lista da ligação e devolve quantos houve na última hora. */
+  function count(map, key, add) {
     const now = Date.now()
-    const list = (hits.get(key) ?? []).filter(t => now - t < 3600_000)
-    list.push(now)
-    hits.set(key, list)
-    return list.length > RATE_LIMIT
+    const list = (map.get(key) ?? []).filter(t => now - t < 3600_000)
+    if (add) list.push(now)
+    if (map.size > MAX_TRACKED && !map.has(key)) map.clear()
+    map.set(key, list)
+    return list.length
   }
+  async function limited(ip) {
+    return count(hits, await visitorKey(ip), true) > RATE_LIMIT
+  }
+  /**
+   * Força bruta aos códigos (moderação, painel das entidades): depois de AUTH_FAILURES tentativas
+   * erradas na mesma hora, a ligação fica bloqueada até passar a hora, mesmo com o código certo.
+   */
+  const authBlocked = async ip => count(authFails, await visitorKey(ip), false) >= AUTH_FAILURES
+  const authFailed = async ip => { count(authFails, await visitorKey(ip), true) }
 
   /* ---------- leitura pública (só aprovado) ---------- */
 
@@ -275,6 +306,7 @@ export async function createApp({ db, env = {}, modHtml = () => '' }) {
     }
     await db.run('DELETE FROM mod_log WHERE at < ?', y1.toISOString())
     await db.run('DELETE FROM reports WHERE submission_id NOT IN (SELECT id FROM submissions)')
+    await db.run('DELETE FROM supporters WHERE day < ?', new Date().toISOString().slice(0, 10))
     // Sugestões "procurei e não encontrei": apagadas ao fim de 12 meses.
     await db.run("DELETE FROM submissions WHERE type = 'wish' AND month < ?", y1.toISOString().slice(0, 7))
     await plans.purge()
@@ -297,13 +329,16 @@ export async function createApp({ db, env = {}, modHtml = () => '' }) {
       vary: 'Origin',
       'access-control-allow-headers': 'content-type, authorization',
       'access-control-allow-methods': 'GET, POST, OPTIONS',
-      'referrer-policy': 'no-referrer',
-      'x-content-type-options': 'nosniff',
+      'access-control-max-age': '86400',
+      ...SECURITY_HEADERS,
+      'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
       'cache-control': 'no-store',
     },
   })
 
   async function readBody(req) {
+    // Recusa logo um corpo grande, antes de o ler para a memória.
+    if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) throw new SyntaxError('too large')
     const text = await req.text()
     if (text.length > MAX_BODY) throw new SyntaxError('too large')
     return JSON.parse(text || '{}')
@@ -335,7 +370,19 @@ export async function createApp({ db, env = {}, modHtml = () => '' }) {
   }
 
   /** Pacotes pagos de entidades (plans.mjs): rotas próprias, mesma base de dados e moderação. */
-  const plans = initPlans({ db, json, readBody, moderator, logAction, limited, visitorKey, flagsFor, decide, entities: () => entities() })
+  const plans = initPlans({ db, json, readBody, moderator, logAction, limited, visitorKey, flagsFor, decide, authBlocked, authFailed, entities: () => entities() })
+
+  /**
+   * Página de moderação com uma política de segurança própria: só corre o seu próprio script
+   * (identificado pelo hash), só fala com este servidor e não pode ser aberta numa moldura.
+   */
+  async function modPage() {
+    const html = await modHtml()
+    const hashes = []
+    for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) hashes.push(`'sha256-${btoa(String.fromCharCode(...await sha256(m[1])))}'`)
+    const csp = ["default-src 'none'", `script-src ${hashes.join(' ') || "'none'"}`, "style-src 'unsafe-inline'", "connect-src 'self'", "img-src 'self' data:", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join('; ')
+    return new Response(html, { headers: { ...SECURITY_HEADERS, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': csp, 'x-robots-tag': 'noindex, nofollow' } })
+  }
 
   /* ---------- leituras públicas em cache ---------- */
 
@@ -376,11 +423,18 @@ export async function createApp({ db, env = {}, modHtml = () => '' }) {
     const path = url.pathname
     if (req.method === 'OPTIONS') return json(req, 204)
 
+    // Tudo o que está em /api/mod/ é só para quem modera: o código é verificado aqui, antes de
+    // qualquer outra coisa, e as tentativas erradas contam para o bloqueio por força bruta.
+    if (path.startsWith('/api/mod/')) {
+      if (await authBlocked(ip)) return tooMany(req)
+      if (!moderator(req)) { await authFailed(ip); return json(req, 401, { error: 'Sem autorização' }) }
+    }
+
     if (req.method === 'GET') {
       if (path === '/api/health') return json(req, 200, { ok: true })
       if (path === '/api/push/key') return json(req, 200, { key: push.publicKey })
       if (publicRoutes[path]) return json(req, 200, await cached(path, publicRoutes[path]))
-      if (path === '/mod') return new Response(await modHtml(), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY' } })
+      if (path === '/mod') return modPage()
       if (path === '/api/mod/log') {
         if (!moderator(req)) return json(req, 401, { error: 'Sem autorização' })
         return json(req, 200, await db.all('SELECT at, moderator, action, submission_id AS id, type FROM mod_log ORDER BY at DESC LIMIT 300'))
@@ -439,6 +493,7 @@ export async function createApp({ db, env = {}, modHtml = () => '' }) {
         return json(req, 200, { ok: true, scheduled: await push.sync(subscription, times) })
       }
       if (path === '/api/push/forget') {
+        if (await limited(ip)) return tooMany(req)
         const { endpoint } = await readBody(req)
         if (typeof endpoint === 'string') await push.forget(endpoint)
         return json(req, 200, { ok: true })
@@ -447,7 +502,9 @@ export async function createApp({ db, env = {}, modHtml = () => '' }) {
       if (sup) {
         if (await limited(ip)) return tooMany(req)
         if (!(await isApprovedStory(sup[1]))) return json(req, 404, { error: 'Testemunho não encontrado' })
-        await db.run('INSERT INTO support (story_id, count) VALUES (?, 1) ON CONFLICT(story_id) DO UPDATE SET count = count + 1', sup[1])
+        // A mesma ligação só conta uma vez por dia para cada testemunho.
+        const fresh = (await db.run('INSERT OR IGNORE INTO supporters (story_id, supporter, day) VALUES (?, ?, ?)', sup[1], await visitorKey(ip), new Date().toISOString().slice(0, 10))).changes > 0
+        if (fresh) await db.run('INSERT INTO support (story_id, count) VALUES (?, 1) ON CONFLICT(story_id) DO UPDATE SET count = count + 1', sup[1])
         return json(req, 200, { ok: true, support: (await db.get('SELECT count FROM support WHERE story_id = ?', sup[1])).count })
       }
       const rep = path.match(/^\/api\/report\/([\w-]+)$/)

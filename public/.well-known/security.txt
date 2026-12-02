@@ -1,0 +1,5 @@
+# Encontraste uma falha de segurança no Casulo? Obrigado. Escreve-nos antes de a tornares pública.
+Contact: mailto:privacidade@casulo.space
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: pt, en
+Canonical: https://casulo.space/.well-known/security.txt
