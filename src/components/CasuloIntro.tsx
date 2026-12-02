@@ -34,7 +34,7 @@ export function CasuloIntro({ className }: { className?: string }) {
 
 /* ---------- motor da animação (SVG puro, sem bibliotecas) ---------- */
 type Attrs = Record<string, string | number>
-const NS = 'http://www.w3.org/2000/svg', T = 15, INK = '#06070c'
+const NS = 'http://www.w3.org/2000/svg', INK = '#06070c'
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x))
 const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a))
 const ease = (x: number) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
@@ -158,9 +158,23 @@ function start(svg: SVGSVGElement): () => void {
   }
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { render(13); return () => {} }
-  let raf = 0
-  const t0 = performance.now()
-  const tick = (now: number) => { render(((now - t0) / 1000) % T); raf = requestAnimationFrame(tick) }
+  // Toca uma vez e fica parada na imagem final (a de 13 s, com tudo à vista): uma animação em
+  // ciclo infinito mantinha o ecrã a redesenhar 60 vezes por segundo e gastava bateria.
+  // Fora do ecrã (deslizou para baixo) também não desenha.
+  const END = 13
+  let raf = 0, visible = true, elapsed = 0, last = 0
+  const tick = (now: number) => {
+    elapsed += last ? Math.min(now - last, 100) / 1000 : 0
+    last = now
+    if (elapsed >= END) { render(END); raf = 0; return }
+    render(elapsed)
+    raf = visible ? requestAnimationFrame(tick) : 0
+  }
+  const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting
+    if (visible && !raf && elapsed < END) { last = 0; raf = requestAnimationFrame(tick) }
+  })
+  io?.observe(svg)
   raf = requestAnimationFrame(tick)
-  return () => cancelAnimationFrame(raf)
+  return () => { cancelAnimationFrame(raf); io?.disconnect() }
 }

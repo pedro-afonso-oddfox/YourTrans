@@ -6,6 +6,7 @@ import { buildStyle, isDarkTheme, paletteFromTheme } from '../lib/mapStyle'
 import { PORTUGAL_CENTER, type LatLng } from '../lib/geo'
 import type { Place } from '../lib/types'
 import { tr } from '../i18n'
+import { savingData } from '../lib/dataSaver'
 
 export type MapPlace = Place & LatLng
 
@@ -39,11 +40,14 @@ export function SafeMap({ places = [], user, selected, onSelect, pick, onPick, h
   const fitted = useRef(false)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
+  // A poupar dados, o mapa (biblioteca ~285 KB e mosaicos) só é descarregado quando se pede.
+  const [wanted, setWanted] = useState(() => !savingData())
   const cb = useRef({ onSelect, onPick })
   cb.current = { onSelect, onPick }
 
   // Criação do mapa (biblioteca carregada só quando o mapa é aberto).
   useEffect(() => {
+    if (!wanted) return
     let cancelled = false
     let mo: MutationObserver | undefined
     let mq: MediaQueryList | undefined
@@ -67,6 +71,13 @@ export function SafeMap({ places = [], user, selected, onSelect, pick, onPick, h
           attributionControl: { compact: true },
           maxPitch: 60,
           dragRotate: false,
+          // Poupar bateria e dados: ecrãs 3x desenham com 2x (menos pixéis, diferença invisível),
+          // sem animação de entrada das legendas, sem voltar a pedir mosaicos guardados que
+          // expiraram e com menos mosaicos guardados em memória.
+          pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          fadeDuration: 0,
+          refreshExpiredTiles: false,
+          maxTileCacheSize: 200,
         })
         m.addControl(new ml.NavigationControl({ showCompass: false }), 'bottom-right')
         m.on('load', () => {
@@ -94,7 +105,7 @@ export function SafeMap({ places = [], user, selected, onSelect, pick, onPick, h
       map.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [wanted])
 
   // Marcadores dos locais.
   useEffect(() => {
@@ -151,7 +162,13 @@ export function SafeMap({ places = [], user, selected, onSelect, pick, onPick, h
   return (
     <div className="safe-map" style={{ height }}>
       <div ref={box} className="safe-map-canvas" />
-      {!ready && !failed && <div className="safe-map-msg small muted">{tr('A carregar o mapa…')}</div>}
+      {!wanted && (
+        <div className="safe-map-msg small" style={{ pointerEvents: 'auto', alignContent: 'center', gap: 12 }}>
+          <span>{tr('Estás a poupar dados: o mapa só abre quando pedires. A lista continua disponível.')}</span>
+          <button type="button" className="btn sm" onClick={() => setWanted(true)}>{tr('Mostrar o mapa')}</button>
+        </div>
+      )}
+      {wanted && !ready && !failed && <div className="safe-map-msg small muted">{tr('A carregar o mapa…')}</div>}
       {failed && <div className="safe-map-msg small">{tr('Não foi possível carregar o mapa. Verifica a ligação à internet. A lista continua disponível.')}</div>}
     </div>
   )

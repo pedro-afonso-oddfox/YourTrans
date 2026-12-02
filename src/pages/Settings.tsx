@@ -16,6 +16,7 @@ import { allyRoles } from '../data/allies'
 import { tr } from '../i18n'
 import { DiscreetNameToggle } from '../components/InstallCard'
 import { newAuthorId } from '../lib/types'
+import { dataSaverMode, setDataSaverMode, systemWantsSaving, type DataSaverMode } from '../lib/dataSaver'
 import { passkeySupported, prfSupported } from '../lib/passkey'
 
 export function Settings() {
@@ -107,6 +108,8 @@ export function Settings() {
           <b className="small">{tr('Estilo de cor')}</b>
           <PalettePicker />
         </section>
+
+        <DataSaverCard />
 
         <Personalize />
 
@@ -247,6 +250,25 @@ function Personalize() {
           }}><Icon name="trash" size={16} />{tr('Apagar histórico de uso')}</button>
         )}
       </div>
+    </section>
+  )
+}
+
+/** Poupar dados móveis: segue o telemóvel por omissão, ou fica sempre ligado/desligado. */
+function DataSaverCard() {
+  const [mode, setMode] = useState<DataSaverMode>(dataSaverMode)
+  const system = systemWantsSaving()
+  const change = (m: DataSaverMode) => { setDataSaverMode(m); setMode(m) }
+  return (
+    <section className="card">
+      <h3>{tr('Dados móveis e bateria')}</h3>
+      <label className="field">{tr('Poupar dados')}<select className="input" value={mode} onChange={e => change(e.target.value as DataSaverMode)}>
+          <option value="auto">{system ? tr('Automático (ligado pelo telemóvel)') : tr('Automático (segue o telemóvel)')}</option>
+          <option value="on">{tr('Sempre ligado')}</option>
+          <option value="off">{tr('Desligado')}</option>
+        </select>
+      </label>
+      <p className="xs muted">{tr('A poupar dados, o mapa só abre quando tocas em "Mostrar o mapa" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.')}</p>
     </section>
   )
 }

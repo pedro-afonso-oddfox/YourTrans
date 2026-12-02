@@ -60,6 +60,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'manifest-notas.webmanifest'],
+      // Os ícones PNG não vão para a pré-cache: o sistema pede-os uma vez ao instalar.
+      includeManifestIcons: false,
       manifest: {
         id: './',
         name: 'Casulo',
@@ -86,12 +88,16 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         // Avisos dos lembretes com a app fechada (public/push-sw.js).
         importScripts: ['push-sw.js'],
-        globIgnores: ['**/maplibre-gl-*', 'privacidade/**', 'termos/**', 'suporte/**'],
+        // As páginas para entidades (Business, Selo) só interessam a quem gere uma entidade:
+        // descarregam-se quando se abrem, em vez de irem com a instalação e com cada atualização.
+        globIgnores: ['**/maplibre-gl-*', '**/assets/Business-*', '**/assets/Seal-*', 'privacidade/**', 'termos/**', 'suporte/**'],
         // Páginas públicas para as lojas (scripts/paginas-legais.mjs): abrem sempre do servidor.
         navigateFallbackDenylist: [/^\/(privacidade|termos|suporte)(\/|$)/],
         runtimeCaching: [
           { urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/maplibre-gl-.*\.(js|css)$/.test(url.pathname),
             handler: 'CacheFirst', options: { cacheName: 'casulo-mapa', expiration: { maxEntries: 4 } } },
+          { urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/(Business|Seal)-.*\.js$/.test(url.pathname),
+            handler: 'CacheFirst', options: { cacheName: 'casulo-entidades', expiration: { maxEntries: 6 } } },
           { urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/(en|es|fr|br|de)-.*\.json$/.test(url.pathname),
             handler: 'CacheFirst', options: { cacheName: 'casulo-idioma', expiration: { maxEntries: 4 } } },
           // Mosaicos do mapa: guardados até 30 dias, para não voltar a gastar dados nas mesmas zonas.

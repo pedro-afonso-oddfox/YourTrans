@@ -1575,5 +1575,14 @@
 "A ligação é feita diretamente entre o teu aparelho e a Google. A autorização dura no máximo uma hora, é usada uma vez e é apagada; não é guardada nem passa pelos nossos servidores. Nunca vemos o teu calendário.": "A conexão é feita diretamente entre seu aparelho e o Google. A autorização dura no máximo uma hora, é usada uma vez e depois apagada; não é guardada nem passa pelos nossos servidores. Nunca vemos sua agenda.",
 "Só ficam no Casulo os eventos que escolhes, cifrados no aparelho como os outros lembretes e consultas. O resto do calendário não é guardado.": "Só ficam no Casulo os eventos que você escolhe, criptografados no aparelho como seus outros lembretes e consultas. O resto da agenda não é guardado.",
 "O uso e a transferência de informação recebida das APIs da Google cumprem a Política de Dados do Utilizador dos Serviços de API da Google, incluindo os requisitos de Uso Limitado. Não usamos estes dados para publicidade nem para treinar modelos de IA, não os vendemos e não os passamos a ninguém.": "O uso e a transferência de informações recebidas das APIs do Google seguem a Política de Dados do Usuário dos Serviços de API do Google, incluindo os requisitos de Uso Limitado. Não usamos esses dados para publicidade nem para treinar modelos de IA, não vendemos e não repassamos a ninguém.",
-"Podes retirar o acesso quando quiseres em myaccount.google.com/permissions (ou nas definições do telemóvel, para o calendário do telemóvel).": "Você pode remover o acesso quando quiser em myaccount.google.com/permissions (ou nas configurações do celular, para a agenda do celular)."
+"Podes retirar o acesso quando quiseres em myaccount.google.com/permissions (ou nas definições do telemóvel, para o calendário do telemóvel).": "Você pode remover o acesso quando quiser em myaccount.google.com/permissions (ou nas configurações do celular, para a agenda do celular).",
+"Estás a poupar dados: o mapa só abre quando pedires. A lista continua disponível.": "Você está economizando dados: o mapa só abre quando você pedir. A lista continua disponível.",
+"Mostrar o mapa": "Mostrar o mapa",
+"Dados móveis e bateria": "Dados móveis e bateria",
+"Poupar dados": "Economizar dados",
+"Automático (ligado pelo telemóvel)": "Automático (ativado pelo celular)",
+"Automático (segue o telemóvel)": "Automático (segue o celular)",
+"Sempre ligado": "Sempre ativado",
+"Desligado": "Desativado",
+"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "Economizando dados, o mapa só abre quando você toca em \"Mostrar o mapa\" e as listas da comunidade ficam guardadas por mais tempo antes de serem pedidas de novo. Seus registros funcionam sempre sem internet."
 }
