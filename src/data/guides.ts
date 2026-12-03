@@ -149,7 +149,7 @@ export const guides: CountryGuide[] = [
         goTo: ['checklist'],
       },
     ],
-    reviewedAt: '2026-10',
+    reviewedAt: '2026-12',
   },
   {
     country: 'ES',
@@ -201,7 +201,7 @@ export const guides: CountryGuide[] = [
         goTo: ['checklist'],
       },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
   {
     country: 'FR',
@@ -254,7 +254,7 @@ export const guides: CountryGuide[] = [
         goTo: ['checklist'],
       },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
 ]
 

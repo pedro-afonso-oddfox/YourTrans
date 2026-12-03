@@ -128,13 +128,17 @@ const basic: [string, Region, string, Risk][] = [
 const spanish = new Set(['MX', 'CR', 'CU', 'SV', 'GT', 'HN', 'NI', 'PA', 'DO', 'AR', 'BO', 'CL', 'CO', 'EC', 'PY', 'PE', 'UY', 'VE'])
 const langOf = (code: string): Lang => spanish.has(code) ? 'es' : code === 'HT' ? 'fr' : code === 'DE' ? 'de' : 'en'
 
+/** Mês da última revisão de cada pacote básico. Os que estão num PR de revisão em aberto ficam com a data anterior. */
+const REVIEWED = '2026-12'
+const reviewedOverride: Record<string, string> = { CO: '2026-11' }
+
 const basicPacks: CountryPack[] = basic.map(([code, region, emergency, risk]) => {
   const guide = guideFor(code)
   const extra = supportWorld[code] ?? []
   return {
     code, region, name: countryName(code), flag: flagOf(code), lang: langOf(code), emergency, healthSystem: '',
     risk, coverage: { ...none, guide: !!guide, support: extra.length > 0, health: !!infoFor(code), rights: !!infoFor(code) },
-    guide, support: [emergencyOrg(code, emergency), ...extra], reviewedAt: '2026-11',
+    guide, support: [emergencyOrg(code, emergency), ...extra], reviewedAt: reviewedOverride[code] ?? REVIEWED,
   }
 })
 
@@ -149,19 +153,19 @@ export const countries: CountryPack[] = [
     code: 'BR', region: 'america-sul', name: countryName('BR'), flag: '🇧🇷', lang: 'br', emergency: '190', healthSystem: tr('SUS'),
     risk: 'atencao',
     coverage: { guide: true, letters: false, health: true, rights: true, support: true },
-    guide: guideFor('BR'), support: supportOrgsBR, reviewedAt: '2026-11',
+    guide: guideFor('BR'), support: supportOrgsBR, reviewedAt: '2026-12',
   },
   {
     code: 'ES', region: 'europa', name: countryName('ES'), flag: '🇪🇸', lang: 'es', emergency: '112', healthSystem: tr('SNS espanhol'),
     risk: 'protegido',
     coverage: { guide: true, letters: false, health: true, rights: true, support: true },
-    guide: guideFor('ES'), support: supportOrgsES, reviewedAt: '2026-11',
+    guide: guideFor('ES'), support: supportOrgsES, reviewedAt: '2026-12',
   },
   {
     code: 'FR', region: 'europa', name: countryName('FR'), flag: '🇫🇷', lang: 'fr', emergency: '112', healthSystem: tr('Assurance Maladie'),
     risk: 'protegido',
     coverage: { guide: true, letters: false, health: true, rights: true, support: true },
-    guide: guideFor('FR'), support: supportOrgsFR, reviewedAt: '2026-11',
+    guide: guideFor('FR'), support: supportOrgsFR, reviewedAt: '2026-12',
   },
   ...basicPacks,
 ]

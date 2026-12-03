@@ -18,7 +18,7 @@ export const guidesWorld: CountryGuide[] = [
       { id: 'de-declare', title: tr('Fazer a declaração'), body: tr('Declaras o novo registo de género (feminino, masculino, diverso ou sem registo) e os novos nomes próprios. Depois, uma nova mudança só é possível passado um ano.'), docs: [tr('Documento de identificação'), tr('Certidão de nascimento')], link: { label: tr('Informação oficial (BMFSFJ)'), url: 'https://www.bmfsfj.de' } },
       { id: 'de-docs', title: tr('Pedir os novos documentos'), body: tr('Com o registo atualizado, pede o novo cartão de identidade (Personalausweis) e o passaporte no Bürgeramt. Depois atualiza o seguro de saúde, o banco, o trabalho e a escola.'), where: tr('Bürgeramt') },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
   {
     country: 'AR', name: 'Argentina',
@@ -30,7 +30,7 @@ export const guidesWorld: CountryGuide[] = [
       { id: 'ar-dni', title: tr('Receber o novo DNI'), body: tr('O registo comunica a mudança ao RENAPER, que emite o novo DNI e a nova certidão de nascimento.'), where: tr('RENAPER') },
       { id: 'ar-after', title: tr('Atualizar tudo o resto'), body: tr('Atualiza a ANSES, a AFIP/ARCA, o banco, a obra social, a escola e o trabalho.') },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
   {
     country: 'UY', name: 'Uruguay',
@@ -42,7 +42,7 @@ export const guidesWorld: CountryGuide[] = [
       { id: 'uy-ci', title: tr('Pedir a nova cédula de identidade'), body: tr('Com a certidão atualizada, pedes a nova cédula na Dirección Nacional de Identificación Civil.'), where: tr('Dirección Nacional de Identificación Civil') },
       { id: 'uy-after', title: tr('Atualizar tudo o resto'), body: tr('Atualiza o BPS, o prestador de saúde, o banco, a escola e o trabalho.') },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
   {
     country: 'CL', name: 'Chile',
@@ -54,7 +54,7 @@ export const guidesWorld: CountryGuide[] = [
       { id: 'cl-ci', title: tr('Pedir a nova cédula'), body: tr('Depois da resolução, pedes a nova cédula de identidade e o passaporte.') },
       { id: 'cl-after', title: tr('Atualizar tudo o resto'), body: tr('Atualiza o Fonasa ou a Isapre, o banco, a AFP, a escola e o trabalho.') },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
   {
     country: 'CO', name: 'Colombia',
@@ -78,7 +78,7 @@ export const guidesWorld: CountryGuide[] = [
       { id: 'mx-request', title: tr('Pedir a nova certidão de nascimento'), body: tr('No Registro Civil pedes o reconhecimento da identidade de género. É emitida uma nova certidão e a anterior fica reservada.'), where: tr('Registro Civil do estado'), link: { label: tr('Registro Civil da Cidade do México'), url: 'https://www.registrocivil.cdmx.gob.mx' } },
       { id: 'mx-after', title: tr('Atualizar a CURP, o INE e o resto'), body: tr('Atualiza a CURP, a credencial do INE, o passaporte, o SAT, o IMSS ou ISSSTE, o banco, a escola e o trabalho.') },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
   {
     country: 'CA', name: 'Canada',
@@ -90,7 +90,7 @@ export const guidesWorld: CountryGuide[] = [
       { id: 'ca-federal', title: tr('Atualizar o passaporte e os documentos federais'), body: tr('Pedes a mudança do marcador (F, M ou X) com um formulário de autodeclaração.'), link: { label: tr('Governo do Canadá: mudar o marcador'), url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/change-sex.html' } },
       { id: 'ca-after', title: tr('Atualizar tudo o resto'), body: tr('Atualiza a carta de condução e o cartão de saúde da província, o SIN, o banco, a escola e o trabalho.') },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
   {
     country: 'US', name: 'United States',
@@ -102,6 +102,6 @@ export const guidesWorld: CountryGuide[] = [
       { id: 'us-state', title: tr('Mudar a certidão de nascimento e a carta de condução'), body: tr('Segue as regras do estado onde nasceste (certidão) e do estado onde vives (carta de condução).') },
       { id: 'us-federal', title: tr('Documentos federais'), body: tr('Confirma a situação atual do passaporte e da Social Security antes de fazer pedidos: a política federal mudou em 2025 e há processos em curso.'), link: { label: tr('Departamento de Estado: passaportes'), url: 'https://travel.state.gov' } },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
 ]
