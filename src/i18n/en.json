@@ -2939,5 +2939,9 @@
 "Automático (ligado pelo telemóvel)": "Automatic (turned on by your phone)",
 "Automático (segue o telemóvel)": "Automatic (follows your phone)",
 "Sempre ligado": "Always on",
-"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "While saving data, the map only opens when you tap \"Show the map\" and community lists are kept longer before being fetched again. Your records always work without internet."
+"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "While saving data, the map only opens when you tap \"Show the map\" and community lists are kept longer before being fetched again. Your records always work without internet.",
+"IVA: isento ao abrigo do artigo 53.º do CIVA, não acresce aos preços.": "VAT: exempt under article 53 of the Portuguese VAT Code, no VAT is added to these prices.",
+"Aos preços acresce IVA à taxa legal em vigor.": "VAT at the applicable legal rate is added to these prices.",
+"Faturado por {0}, NIF {1}.": "Invoiced by {0}, Portuguese tax number {1}.",
+"Termos de venda": "Terms of sale"
 }

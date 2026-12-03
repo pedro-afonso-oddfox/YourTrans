@@ -1584,5 +1584,9 @@
 "Automático (segue o telemóvel)": "Automático (segue o celular)",
 "Sempre ligado": "Sempre ativado",
 "Desligado": "Desativado",
-"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "Economizando dados, o mapa só abre quando você toca em \"Mostrar o mapa\" e as listas da comunidade ficam guardadas por mais tempo antes de serem pedidas de novo. Seus registros funcionam sempre sem internet."
+"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "Economizando dados, o mapa só abre quando você toca em \"Mostrar o mapa\" e as listas da comunidade ficam guardadas por mais tempo antes de serem pedidas de novo. Seus registros funcionam sempre sem internet.",
+"IVA: isento ao abrigo do artigo 53.º do CIVA, não acresce aos preços.": "IVA: isento pelo artigo 53.º do Código do IVA português, não é somado aos preços.",
+"Aos preços acresce IVA à taxa legal em vigor.": "Aos preços soma-se o IVA à taxa legal em vigor.",
+"Faturado por {0}, NIF {1}.": "Faturado por {0}, NIF {1}.",
+"Termos de venda": "Termos de venda"
 }

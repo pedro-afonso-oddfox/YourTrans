@@ -16,8 +16,10 @@ preços para entidades" (14/11/2026) e `src/data/plans.ts`.
 | `#/selo/:id` | Ficha completa com o rótulo "pacote pago", sempre depois das avaliações da comunidade. |
 | `/mod` | Pedidos de adesão, atribuir pacote e data de fim, nova chave de acesso, reserva de sessões solidárias e sessões usadas a pagar. |
 
-Na app das lojas (Capacitor), `#/entidades` não mostra preços nem botões de compra: as regras
-da Apple e da Google obrigam a vender os pacotes só no site ou por fatura.
+Ligados desde 3 dez 2026 (`PARTNER_PLANS_ON` em `src/lib/features.ts`). Na app das lojas (Capacitor)
+estas páginas e as ligações para elas não existem (`PARTNER_PLANS_HERE`): as regras da Apple e da
+Google obrigam a vender os pacotes só no site ou por fatura. `/servicos` fica nas duas.
+Termos de venda públicos: casulo.space/termos-venda/ (gerados por `scripts/paginas-legais.mjs`).
 
 ## Como se vende um pacote (sem Stripe)
 
@@ -39,14 +41,30 @@ A chave nunca fica guardada no servidor, só o hash.
 - O profissional regista o código no painel no dia da sessão. Em `/mod` vês as sessões usadas
   por profissional e mês, para lhes pagar.
 
+## Faturar com o teu NIF
+
+Desde 3 dez 2026 quem vende é o Pedro, a título pessoal, como trabalhador independente. O passo a
+passo completo (abrir atividade, IVA, faturas, Segurança Social, IRS) está em
+`store/checklist-pedro.md`, Parte A. Na app:
+
+- `src/data/seller.ts` lê o nome, o NIF, a morada e o regime de IVA de variáveis do GitHub
+  (`VITE_SELLER_NAME`, `VITE_SELLER_NIF`, `VITE_SELLER_ADDRESS`, `VITE_SELLER_VAT` = `art53` ou `normal`).
+  **Nunca escrever estes dados no código.** O NIF é validado (algarismo de controlo).
+- Com os dados preenchidos, `#/entidades` mostra "Faturado por …, NIF …" e o regime de IVA, e os
+  termos de venda identificam o vendedor. Sem eles, a app não mostra quem fatura e o botão da Stripe
+  não aparece (para não cobrar sem poder faturar).
+- O recibo da Stripe não é fatura em Portugal: a fatura sai sempre do Portal das Finanças ou de um
+  programa certificado.
+
 ## O que falta fazeres tu
 
+- **Abrir atividade e preencher as variáveis:** `store/checklist-pedro.md`, partes A e C3.
 - **E-mail `parcerias@casulo.space`:** criar a regra no Email Routing da Cloudflare (como a de `privacidade@`).
-- **Faturação:** é preciso uma entidade que passe faturas (associação, atividade aberta ou sociedade). Confirmar com um contabilista.
-- **Pagamento com cartão (opcional):** criar uma conta Stripe, fazer uma Payment Link por pacote
-  e dimensão, e pôr em GitHub → Settings → Secrets and variables → Actions → Variables a variável
-  `VITE_PAYMENT_LINKS` com este formato:
-  `{"aliada-pequena":"https://buy.stripe.com/...","aliada-media":"...","parceira-pequena":"..."}`.
+- **Pagamento com cartão (opcional):** criar uma conta Stripe (empresário em nome individual), fazer
+  uma Payment Link por pacote e dimensão, e pôr em GitHub → Settings → Secrets and variables → Actions →
+  Variables a variável `VITE_PAYMENT_LINKS` com este formato:
+  `{"aliada-pequena":"https://buy.stripe.com/...","aliada-media":"...","parceira-pequena":"...","profissional":"..."}`.
+  Para a membresia mensal do profissional, a Payment Link pode ser uma subscrição mensal.
   O botão "Pagar já com cartão" aparece depois do pedido. O pacote continua a ser ativado à mão em `/mod`.
 
 ## Decisão: sem comissão de 10% nos serviços

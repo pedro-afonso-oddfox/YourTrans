@@ -10,7 +10,7 @@ import { NativeBridge } from './components/Native'
 import { TermsSheet } from './components/TermsSheet'
 import { useReminderPushSync } from './lib/notify'
 import { Onboarding } from './pages/Onboarding'
-import { PARTNER_PLANS_ON } from './lib/features'
+import { PARTNER_PLANS_HERE, PARTNER_PLANS_ON } from './lib/features'
 import { Home } from './pages/Home'
 
 /**
@@ -67,9 +67,9 @@ const Services = page(() => import('./pages/Services'), 'Services')
 const Shortcuts = page(() => import('./pages/Shortcuts'), 'Shortcuts')
 
 /** Páginas para entidades: abrem logo, sem passar pela apresentação da app (quem as visita é uma empresa). */
-const isBusinessLink = () => PARTNER_PLANS_ON && /^#\/(entidades|transparencia)(\/|\?|$)/.test(window.location.hash)
-// Desligadas enquanto os pacotes para entidades estiverem desligados (PARTNER_PLANS_ON).
-const businessRoutes = !PARTNER_PLANS_ON ? [] : [
+const isBusinessLink = () => PARTNER_PLANS_HERE && /^#\/(entidades|transparencia)(\/|\?|$)/.test(window.location.hash)
+// Só no site: nas apps das lojas e com os pacotes desligados não existem (ver lib/features.ts).
+const businessRoutes = !PARTNER_PLANS_HERE ? [] : [
   <Route key="e" path="/entidades" element={<Business />} />,
   <Route key="p" path="/entidades/painel" element={<EntityPanel />} />,
   <Route key="t" path="/transparencia" element={<Transparency />} />,

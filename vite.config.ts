@@ -90,9 +90,9 @@ export default defineConfig({
         importScripts: ['push-sw.js'],
         // As páginas para entidades (Business, Selo) só interessam a quem gere uma entidade:
         // descarregam-se quando se abrem, em vez de irem com a instalação e com cada atualização.
-        globIgnores: ['**/maplibre-gl-*', '**/assets/Business-*', '**/assets/Seal-*', 'privacidade/**', 'termos/**', 'suporte/**'],
+        globIgnores: ['**/maplibre-gl-*', '**/assets/Business-*', '**/assets/Seal-*', 'privacidade/**', 'termos/**', 'termos-venda/**', 'suporte/**'],
         // Páginas públicas para as lojas (scripts/paginas-legais.mjs): abrem sempre do servidor.
-        navigateFallbackDenylist: [/^\/(privacidade|termos|suporte)(\/|$)/],
+        navigateFallbackDenylist: [/^\/(privacidade|termos-venda|termos|suporte)(\/|$)/],
         runtimeCaching: [
           { urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/maplibre-gl-.*\.(js|css)$/.test(url.pathname),
             handler: 'CacheFirst', options: { cacheName: 'casulo-mapa', expiration: { maxEntries: 4 } } },

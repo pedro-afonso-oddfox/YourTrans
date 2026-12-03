@@ -14,6 +14,7 @@ android/keystore.properties
 # Gerado em npm run build (scripts/paginas-legais.mjs)
 public/privacidade/
 public/termos/
+public/termos-venda/
 public/suporte/
 
 # Capturas para as lojas: geradas por npm run capturas (cópia na pasta partilhada do projeto)

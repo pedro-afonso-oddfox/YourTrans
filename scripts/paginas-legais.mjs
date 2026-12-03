@@ -2,6 +2,7 @@
 //   casulo.space/privacidade/  (política de privacidade, PT + EN)
 //   casulo.space/termos/       (termos de utilização e regras da comunidade, PT + EN)
 //   casulo.space/suporte/      (ajuda e contacto, PT + EN)
+//   casulo.space/termos-venda/ (termos de venda dos pacotes e membresias, PT + EN)
 // A política é lida de src/pages/Privacy.tsx e de src/i18n/en.json, por isso fica sempre igual
 // à da app. Os termos e o suporte estão aqui em baixo. Corre sozinho em "npm run build".
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -138,7 +139,83 @@ const support = {
 <p><a href="../privacidade/#en">Privacy policy</a> · <a href="../termos/#en">Terms of use</a></p>`,
 }
 
-const page = (path, titlePt, titleEn, pt, enHtml) => `<!doctype html>
+// Termos de venda dos pacotes para entidades e das membresias de profissionais (só se vendem no site).
+// Quem vende vem das mesmas variáveis que a app lê (src/data/seller.ts). Nada é inventado: sem elas,
+// a página diz que os dados do prestador constam da fatura.
+const SALES_UPDATED = '3 de dezembro de 2026'
+const SALES_UPDATED_EN = '3 December 2026'
+const sellerEnv = {
+  name: (process.env.VITE_SELLER_NAME ?? '').trim(),
+  nif: (process.env.VITE_SELLER_NIF ?? '').replace(/\s/g, ''),
+  address: (process.env.VITE_SELLER_ADDRESS ?? '').trim(),
+  vat: (process.env.VITE_SELLER_VAT ?? '').trim() === 'normal' ? 'normal' : 'art53',
+}
+const sellerOk = sellerEnv.name.length > 2 && /^\d{9}$/.test(sellerEnv.nif)
+const sellerPt = sellerOk
+  ? `<p>Os pacotes são vendidos e faturados por <b>${esc(sellerEnv.name)}</b>, trabalhador independente, NIF ${esc(sellerEnv.nif)}${sellerEnv.address ? `, ${esc(sellerEnv.address)}` : ''}. O Casulo é o nome do projeto.</p>`
+  : `<p>Os pacotes são vendidos e faturados pela pessoa responsável pelo projeto Casulo, como trabalhador independente. O nome, o NIF e a morada constam da proposta e da fatura.</p>`
+const sellerEn = sellerOk
+  ? `<p>Plans are sold and invoiced by <b>${esc(sellerEnv.name)}</b>, self-employed, Portuguese tax number (NIF) ${esc(sellerEnv.nif)}${sellerEnv.address ? `, ${esc(sellerEnv.address)}` : ''}. Casulo is the name of the project.</p>`
+  : `<p>Plans are sold and invoiced by the person responsible for the Casulo project, as a self-employed professional. Their name, tax number and address are shown on the quote and on the invoice.</p>`
+const vatPt = sellerEnv.vat === 'art53'
+  ? 'Os preços estão em euros. O prestador está no regime especial de isenção de IVA (artigo 53.º do CIVA): não se acrescenta IVA e a fatura indica "IVA - regime de isenção (art. 53.º)".'
+  : 'Os preços estão em euros e não incluem IVA, que se acrescenta à taxa legal em vigor e aparece discriminado na fatura.'
+const vatEn = sellerEnv.vat === 'art53'
+  ? 'Prices are in euros. The seller is under the Portuguese small-business VAT exemption (article 53 of the VAT Code): no VAT is added and the invoice states so.'
+  : 'Prices are in euros and exclude VAT, which is added at the applicable legal rate and shown on the invoice.'
+
+const sales = {
+  pt: `
+<p>Estes termos aplicam-se à compra de pacotes para entidades (Aliada, Parceira, Escola segura, Município inclusivo), de membresias de profissionais e clínicas (Perfil profissional, Clínica) e de formação avulsa do Casulo. Descrição e preços em <a href="https://casulo.space/#/entidades">casulo.space/#/entidades</a>.</p>
+<h3>1. Quem vende</h3>
+${sellerPt}
+<p>Contacto: <a href="mailto:parcerias@casulo.space">parcerias@casulo.space</a></p>
+<h3>2. A quem se vende</h3>
+<p>Só a empresas, associações, escolas, autarquias e profissionais, para uso na sua atividade. A app é sempre gratuita para quem a usa, e nada se vende dentro das apps da App Store e do Google Play.</p>
+<h3>3. Preços e IVA</h3>
+<p>${vatPt} Os preços em vigor são os publicados no dia do pedido.</p>
+<h3>4. Como se compra</h3>
+<ul><li>A entidade faz o pedido no site. Respondemos em 2 dias úteis com a proposta ou a fatura.</li><li>O contrato fica feito quando a entidade aceita a proposta ou paga a fatura.</li><li>Para a fatura, pedimos o nome, o NIF e a morada fiscal da entidade.</li></ul>
+<h3>5. Pagamento e fatura</h3>
+<p>Por transferência bancária, com o IBAN indicado na fatura, no prazo de 30 dias, ou com cartão quando o site o oferecer (pagamento processado pela Stripe; o Casulo não vê nem guarda dados do cartão). A fatura legal é sempre emitida por meio aceite pela Autoridade Tributária; o recibo do pagamento com cartão não a substitui.</p>
+<h3>6. Ativação e duração</h3>
+<ul><li>O pacote fica ativo depois de pago, normalmente no próprio dia útil.</li><li>Pacotes anuais: duram 12 meses e não se renovam sozinhos. Avisamos 30 dias antes do fim.</li><li>Membresias mensais (só com cartão): renovam-se todos os meses até serem canceladas. Podem ser canceladas a qualquer momento, com efeito no fim do mês já pago.</li></ul>
+<h3>7. Cancelamento e reembolso</h3>
+<p>Nos primeiros 14 dias depois da ativação, a entidade pode cancelar e recebe o valor de volta, descontado o que já tiver sido prestado (por exemplo, uma formação já dada). Depois disso, o valor não é reembolsável, salvo se formos nós a terminar o contrato sem culpa da entidade, caso em que devolvemos a parte do tempo que falta.</p>
+<h3>8. O que um pacote nunca compra</h3>
+<p>O Selo Casulo e as avaliações não se compram, a ordem no mapa não depende de pagamento e nenhuma entidade recebe dados de quem usa a app. Perder o selo por causa das avaliações não dá direito a reembolso. Podemos recusar ou terminar o pacote de entidades ligadas a práticas de conversão (Lei 15/2024) ou com queixas graves confirmadas, devolvendo a parte do tempo que falta.</p>
+<h3>9. Dados</h3>
+<p>Os dados do pedido servem só para a proposta, a fatura e a ativação, e apagam-se do servidor ao fim de 12 meses. As faturas guardam-se pelo prazo que a lei fiscal obriga. Mais na <a href="../privacidade/">política de privacidade</a>.</p>
+<h3>10. Lei aplicável</h3>
+<p>Aplica-se a lei portuguesa. Antes de qualquer litígio, escrevam-nos para tentarmos resolver. Se não for possível, são competentes os tribunais portugueses.</p>
+`,
+  en: `
+<p>These terms apply to buying Casulo plans for organisations (Ally, Partner, Safe school, Inclusive municipality), memberships for professionals and clinics (Professional profile, Clinic) and one-off training. Description and prices at <a href="https://casulo.space/#/entidades">casulo.space/#/entidades</a>.</p>
+<h3>1. Who sells</h3>
+${sellerEn}
+<p>Contact: <a href="mailto:parcerias@casulo.space">parcerias@casulo.space</a></p>
+<h3>2. Who can buy</h3>
+<p>Only companies, associations, schools, local authorities and professionals, for use in their activity. The app is always free for the people who use it, and nothing is sold inside the App Store or Google Play apps.</p>
+<h3>3. Prices and VAT</h3>
+<p>${vatEn} The prices that apply are those published on the day of the request.</p>
+<h3>4. How to buy</h3>
+<ul><li>The organisation sends a request on the website. We reply within 2 working days with a quote or invoice.</li><li>The contract is made when the organisation accepts the quote or pays the invoice.</li><li>For the invoice we need the organisation's name, tax number and registered address.</li></ul>
+<h3>5. Payment and invoice</h3>
+<p>By bank transfer, to the IBAN on the invoice, within 30 days, or by card where the website offers it (processed by Stripe; Casulo never sees or stores card details). The legal invoice is always issued through a means accepted by the Portuguese Tax Authority; the card payment receipt does not replace it.</p>
+<h3>6. Activation and term</h3>
+<ul><li>The plan is activated once paid, usually on the same working day.</li><li>Yearly plans last 12 months and do not renew automatically. We let you know 30 days before the end.</li><li>Monthly memberships (card only) renew every month until cancelled, and can be cancelled at any time, taking effect at the end of the month already paid.</li></ul>
+<h3>7. Cancellation and refunds</h3>
+<p>Within 14 days of activation, the organisation may cancel and get its money back, minus anything already delivered (for example, a training session already given). After that, payments are non-refundable, unless we end the contract through no fault of the organisation, in which case we refund the remaining time.</p>
+<h3>8. What a plan never buys</h3>
+<p>The Casulo Seal and reviews cannot be bought, map order never depends on payment, and no organisation receives data about the people who use the app. Losing the seal because of reviews gives no right to a refund. We may refuse or end the plan of organisations linked to conversion practices (Portuguese Law 15/2024) or with serious confirmed complaints, refunding the remaining time.</p>
+<h3>9. Data</h3>
+<p>Request data is used only for the quote, invoice and activation, and is deleted from the server after 12 months. Invoices are kept for the period required by tax law. More in the <a href="../privacidade/#en">privacy policy</a>.</p>
+<h3>10. Governing law</h3>
+<p>Portuguese law applies. Before any dispute, please write to us so we can try to solve it. Failing that, the Portuguese courts have jurisdiction.</p>
+`,
+}
+
+const page = (path, titlePt, titleEn, pt, enHtml, updated = [consts.PRIVACY_UPDATED, consts.PRIVACY_UPDATED]) => `<!doctype html>
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
@@ -165,12 +242,12 @@ ul { padding-left: 20px } li { margin: 6px 0 } .cta a { font-weight: 600 }
 <header><img src="../casulo-192.png" alt=""><h1>${titlePt}</h1></header>
 <nav class="muted"><a href="#pt">Português</a><a href="#en">English</a><a href="https://casulo.space/">casulo.space</a></nav>
 <section id="pt" lang="pt-PT">
-<p class="muted">Última atualização: ${consts.PRIVACY_UPDATED}</p>
+<p class="muted">Última atualização: ${updated[0]}</p>
 ${pt}
 </section>
 <section id="en" lang="en">
 <h2>${titleEn}</h2>
-<p class="muted">Last updated: ${consts.PRIVACY_UPDATED}</p>
+<p class="muted">Last updated: ${updated[1]}</p>
 ${enHtml}
 </section>
 </main>
@@ -183,6 +260,7 @@ const out = {
   'public/privacidade/index.html': page('privacidade', 'Política de privacidade', 'Privacy policy', renderBlocks(blocks, 'pt'), renderBlocks(blocks, 'en')),
   'public/termos/index.html': page('termos', 'Termos de utilização', 'Terms of use', terms.pt, terms.en),
   'public/suporte/index.html': page('suporte', 'Ajuda e contacto', 'Help and contact', support.pt, support.en),
+  'public/termos-venda/index.html': page('termos-venda', 'Termos de venda', 'Terms of sale', sales.pt, sales.en, [SALES_UPDATED, SALES_UPDATED_EN]),
 }
 for (const [path, html] of Object.entries(out)) {
   await mkdir(path.slice(0, path.lastIndexOf('/')), { recursive: true })

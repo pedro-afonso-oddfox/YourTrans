@@ -39,6 +39,12 @@ jobs:
           VITE_PAYMENT_LINKS: ${{ vars.VITE_PAYMENT_LINKS }}
           # ID de cliente OAuth da Google (público, não é segredo) para "Ligar ao Google Calendar".
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          # Quem fatura os pacotes (nome, NIF, morada fiscal, regime de IVA "art53" ou "normal").
+          # Preenchidos pelo Pedro nas variáveis do repositório; nunca escritos no código.
+          VITE_SELLER_NAME: ${{ vars.VITE_SELLER_NAME }}
+          VITE_SELLER_NIF: ${{ vars.VITE_SELLER_NIF }}
+          VITE_SELLER_ADDRESS: ${{ vars.VITE_SELLER_ADDRESS }}
+          VITE_SELLER_VAT: ${{ vars.VITE_SELLER_VAT }}
       - name: Confirmar que os segredos da Cloudflare existem
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

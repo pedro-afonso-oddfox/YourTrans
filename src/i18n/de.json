@@ -2939,5 +2939,9 @@
 "Automático (ligado pelo telemóvel)": "Automatisch (vom Handy eingeschaltet)",
 "Automático (segue o telemóvel)": "Automatisch (folgt dem Handy)",
 "Sempre ligado": "Immer an",
-"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "Beim Datensparen öffnet sich die Karte nur, wenn du auf „Karte anzeigen\" tippst, und Listen der Community werden länger gespeichert, bevor sie neu geladen werden. Deine Einträge funktionieren immer ohne Internet."
+"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "Beim Datensparen öffnet sich die Karte nur, wenn du auf „Karte anzeigen\" tippst, und Listen der Community werden länger gespeichert, bevor sie neu geladen werden. Deine Einträge funktionieren immer ohne Internet.",
+"IVA: isento ao abrigo do artigo 53.º do CIVA, não acresce aos preços.": "MwSt.: befreit nach Artikel 53 des portugiesischen MwSt.-Gesetzes, es wird keine MwSt. aufgeschlagen.",
+"Aos preços acresce IVA à taxa legal em vigor.": "Zu den Preisen kommt die gesetzliche MwSt. hinzu.",
+"Faturado por {0}, NIF {1}.": "Rechnung durch {0}, portugiesische Steuernummer {1}.",
+"Termos de venda": "Verkaufsbedingungen"
 }
