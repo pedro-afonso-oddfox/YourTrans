@@ -13,6 +13,7 @@ import {
   PLANS_EMAIL, SITE_PLANS_URL, euros, isNativeApp, paidLabel, paymentLinks, planLabel, plans, policyLabel, serviceKinds, serviceLabel, sizeLabel, trainings,
   type OrgSize, type Plan, type PlanId,
 } from '../data/plans'
+import { SALES_TERMS_PATH, seller, sellerReady } from '../data/seller'
 import { tr } from '../i18n'
 
 type Tab = 'pacotes' | 'formacao' | 'pedir'
@@ -55,6 +56,7 @@ export function Business() {
             <Seg value={audience} onChange={setAudience} options={[{ id: 'empresas', label: tr('Empresas') }, { id: 'saude', label: tr('Saúde') }, { id: 'publico', label: tr('Escolas e autarquias') }]} />
             {plans.filter(p => p.audience === audience).map(p => <PlanCard key={p.id} plan={p} onAsk={() => ask(p.id)} />)}
             {audience === 'empresas' && <p className="xs muted" style={{ margin: 0 }}>{tr('Associações LGBTI+, IPSS e cooperativas: 50% de desconto no pacote Aliada. Preços anuais, sem IVA.')}</p>}
+            <SellerNote />
           </>
         )}
         {tab === 'formacao' && <Trainings onAsk={() => ask('aliada')} />}
@@ -137,7 +139,7 @@ function RequestForm({ initial }: { initial: PlanId }) {
     <section className="card tint-mint">
       <h3>{tr('Pedido enviado')}</h3>
       <p className="small">{tr('Respondemos em 2 dias úteis com a fatura e os próximos passos. Quando estiver paga, o pacote fica ativo na ficha da vossa entidade.')}</p>
-      {link && <a className="btn" href={link} target="_blank" rel="noopener noreferrer"><Icon name="external" size={18} />{tr('Pagar já com cartão')}</a>}
+      {link && sellerReady && <a className="btn" href={link} target="_blank" rel="noopener noreferrer"><Icon name="external" size={18} />{tr('Pagar já com cartão')}</a>}
     </section>
   )
   return (
@@ -154,7 +156,19 @@ function RequestForm({ initial }: { initial: PlanId }) {
       <label className="field">{tr('Mensagem (opcional)')}<textarea className="input" maxLength={1000} style={{ minHeight: 70 }} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} /></label>
       <button className="btn block" disabled={!ok} onClick={submit}>{tr('Enviar pedido')}</button>
       <p className="xs muted">{tr('Usamos estes dados só para enviar a fatura e ativar o pacote. São apagados ao fim de 12 meses. Dúvidas: {0}', PLANS_EMAIL)}</p>
+      <SellerNote />
     </>
+  )
+}
+
+/** Quem fatura, regime de IVA e termos de venda (dados em data/seller.ts, nunca escritos no código). */
+function SellerNote() {
+  return (
+    <p className="xs muted" style={{ margin: 0 }}>
+      {seller.vat === 'art53' ? tr('IVA: isento ao abrigo do artigo 53.º do CIVA, não acresce aos preços.') : tr('Aos preços acresce IVA à taxa legal em vigor.')}
+      {sellerReady && <>{' '}{tr('Faturado por {0}, NIF {1}.', seller.name, seller.nif)}</>}
+      {' '}<a href={SALES_TERMS_PATH}>{tr('Termos de venda')}</a>
+    </p>
   )
 }
 

@@ -10,6 +10,7 @@ import { SealBadge } from '../components/SealBadges'
 import { PortugalOnly } from '../components/CountryInfoViews'
 import { api, apiEnabled, type ServiceOffer } from '../lib/api'
 import { serviceKinds, serviceLabel, euros, type ServiceKind } from '../data/plans'
+import { PARTNER_PLANS_HERE } from '../lib/features'
 import { tr } from '../i18n'
 
 export function Services() {
@@ -61,7 +62,7 @@ export function Services() {
         </section>
 
         {!apiEnabled ? <p className="small muted">{tr('Os serviços aparecem quando houver ligação.')}</p> : list.length === 0 ? (
-          <Empty icon="star" title={loaded ? tr('Ainda não há profissionais aqui') : tr('A carregar…')} text={tr('Conheces alguém que devia estar nesta lista? Mostra-lhe a página Para entidades.')} />
+          <Empty icon="star" title={loaded ? tr('Ainda não há profissionais aqui') : tr('A carregar…')} text={PARTNER_PLANS_HERE ? tr('Conheces alguém que devia estar nesta lista? Mostra-lhe a página Para entidades.') : undefined} />
         ) : (
           <div className="stack">
             {list.map(o => (
@@ -90,7 +91,7 @@ export function Services() {
             ))}
           </div>
         )}
-        <p className="xs muted">{tr('Ordem alfabética: ninguém paga para aparecer primeiro.')}{' '}<Link to="/transparencia">{tr('Como o Casulo se sustenta')}</Link></p>
+        <p className="xs muted">{tr('Ordem alfabética: ninguém paga para aparecer primeiro.')}{PARTNER_PLANS_HERE && <>{' '}<Link to="/transparencia">{tr('Como o Casulo se sustenta')}</Link></>}</p>
         </PortugalOnly>
       </div>
     </>

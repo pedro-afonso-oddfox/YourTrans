@@ -7,7 +7,7 @@ import { LangPicker } from '../components/LangPicker'
 import { CountryPicker } from '../components/CountryPicker'
 import { CasuloLogo } from '../components/CasuloLogo'
 import { daysSinceBackup } from './DataCare'
-import { PARTNER_PLANS_ON } from '../lib/features'
+import { PARTNER_PLANS_HERE, PARTNER_PLANS_ON } from '../lib/features'
 import { tr } from '../i18n'
 
 /** Separador "Eu": o diário pessoal, a aparência e as definições. */
@@ -109,7 +109,7 @@ export function Me() {
             <Icon name="chevron" />
           </Link>
         </div>
-        <p className="xs muted" style={{ textAlign: 'center' }}>{tr('O Casulo é gratuito e sem anúncios.')}{PARTNER_PLANS_ON && <>{' '}<Link to="/transparencia">{tr('Como se sustenta')}</Link>{' · '}<Link to="/entidades">{tr('Para entidades')}</Link></>}</p>
+        <p className="xs muted" style={{ textAlign: 'center' }}>{tr('O Casulo é gratuito e sem anúncios.')}{PARTNER_PLANS_HERE && <>{' '}<Link to="/transparencia">{tr('Como se sustenta')}</Link>{' · '}<Link to="/entidades">{tr('Para entidades')}</Link></>}</p>
       </div>
     </>
   )

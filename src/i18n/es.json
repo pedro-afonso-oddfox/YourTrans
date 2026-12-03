@@ -2671,5 +2671,9 @@
 "Automático (ligado pelo telemóvel)": "Automático (activado por el móvil)",
 "Automático (segue o telemóvel)": "Automático (sigue al móvil)",
 "Sempre ligado": "Siempre activado",
-"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "Ahorrando datos, el mapa solo se abre cuando tocas \"Mostrar el mapa\" y las listas de la comunidad se guardan más tiempo antes de volver a pedirse. Tus registros funcionan siempre sin internet."
+"A poupar dados, o mapa só abre quando tocas em \"Mostrar o mapa\" e as listas da comunidade são guardadas mais tempo antes de se pedirem de novo. Os teus registos funcionam sempre sem internet.": "Ahorrando datos, el mapa solo se abre cuando tocas \"Mostrar el mapa\" y las listas de la comunidad se guardan más tiempo antes de volver a pedirse. Tus registros funcionan siempre sin internet.",
+"IVA: isento ao abrigo do artigo 53.º do CIVA, não acresce aos preços.": "IVA: exento según el artículo 53 del Código del IVA portugués, no se añade a los precios.",
+"Aos preços acresce IVA à taxa legal em vigor.": "A los precios se añade el IVA al tipo legal vigente.",
+"Faturado por {0}, NIF {1}.": "Facturado por {0}, NIF {1}.",
+"Termos de venda": "Condiciones de venta"
 }
