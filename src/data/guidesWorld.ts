@@ -58,15 +58,15 @@ export const guidesWorld: CountryGuide[] = [
   },
   {
     country: 'CO', name: 'Colombia',
-    law: tr('Decreto 1227 de 2015'),
-    summary: tr('A mudança do sexo no registo faz-se num notário, por escritura pública, sem provas médicas. A mudança do nome faz-se pelo mesmo procedimento.'),
+    law: tr('Decreto 1227 de 2015 e Decreto 732 de 2026'),
+    summary: tr('A correção do sexo no registo faz-se num notário, por escritura pública, sem provas médicas nem psicológicas. Desde julho de 2026 a primeira correção é gratuita e o nome pode mudar-se no mesmo pedido. Além de F e M, o decreto prevê as categorias Não binário (NB) e Transgénero (T).'),
     eligibility: [tr('Pessoas maiores de 18 anos.'), tr('Menores: a jurisprudência do Tribunal Constitucional abriu caminhos, mas exigem apoio jurídico.')],
     steps: [
-      { id: 'co-notary', title: tr('Fazer a escritura pública num notário'), body: tr('Apresentas uma declaração sob juramento com a tua vontade de corrigir o sexo e o nome. O notário faz a escritura pública.'), where: tr('Notaría'), docs: [tr('Cédula de cidadania'), tr('Cópia do registo civil de nascimento'), tr('Declaração sob juramento')] },
+      { id: 'co-notary', title: tr('Fazer a escritura pública num notário'), body: tr('Apresentas uma declaração sob juramento com a tua vontade de corrigir o sexo e o nome. O notário faz a escritura pública.'), where: tr('Notaría'), cost: tr('Gratuito na primeira correção (Decreto 732 de 2026)'), docs: [tr('Cédula de cidadania'), tr('Cópia do registo civil de nascimento'), tr('Declaração sob juramento')], link: { label: tr('Decreto 732 de 2026 (texto oficial)'), url: 'https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=193650' } },
       { id: 'co-cedula', title: tr('Pedir a nova cédula'), body: tr('Com o registo corrigido, pedes a nova cédula na Registraduría Nacional.'), where: tr('Registraduría Nacional del Estado Civil'), link: { label: tr('Registraduría Nacional'), url: 'https://www.registraduria.gov.co' } },
       { id: 'co-after', title: tr('Atualizar tudo o resto'), body: tr('Atualiza a EPS, o banco, o fundo de pensões, a escola e o trabalho.') },
     ],
-    reviewedAt: '2026-11',
+    reviewedAt: '2026-12',
   },
   {
     country: 'MX', name: 'México',

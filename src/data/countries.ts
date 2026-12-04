@@ -130,7 +130,7 @@ const langOf = (code: string): Lang => spanish.has(code) ? 'es' : code === 'HT' 
 
 /** Mês da última revisão de cada pacote básico. Os que estão num PR de revisão em aberto ficam com a data anterior. */
 const REVIEWED = '2026-12'
-const reviewedOverride: Record<string, string> = { CO: '2026-11' }
+const reviewedOverride: Record<string, string> = {}
 
 const basicPacks: CountryPack[] = basic.map(([code, region, emergency, risk]) => {
   const guide = guideFor(code)
