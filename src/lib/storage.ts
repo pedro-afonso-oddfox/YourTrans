@@ -30,6 +30,8 @@ interface Meta {
   recSalt?: string
   /** Passkey: a mesma chave de dados, embrulhada com o segredo PRF do autenticador. */
   passkey?: PasskeyWrap & { wrap: Sealed }
+  /** Número de algarismos do código, para o ecrã de bloqueio mostrar os pontos certos. */
+  pinLength?: number
 }
 
 const META = 'meta'
@@ -111,6 +113,9 @@ export async function unlockPin(pin: string): Promise<{ key: CryptoKey; vault: V
     const raw = meta.wrapPin ? await decryptBytes(kek, meta.wrapPin) : null
     const key = raw ? await importDataKey(raw) : kek
     const vault = await loadVault(key)
+    // Códigos criados antes de se guardar o comprimento: fica registado na primeira entrada certa.
+    const newLength = meta.pinLength !== pin.length
+    if (newLength) meta.pinLength = pin.length
     if (raw && pinIterations(meta) < PBKDF2_ITERATIONS) {
       // Cofre feito com menos iterações: volta a embrulhar a chave com o valor atual, uma vez só.
       const salt = randomBytes(16)
@@ -118,7 +123,7 @@ export async function unlockPin(pin: string): Promise<{ key: CryptoKey; vault: V
         ...meta, failures: 0, lockedUntil: undefined, salt: toB64(salt), iterations: PBKDF2_ITERATIONS,
         wrapPin: await encryptBytes(await deriveKey(pin, salt, PBKDF2_ITERATIONS), raw), recIterations: recIterations(meta),
       }, store)
-    } else if (meta.failures) await set(META, { ...meta, failures: 0, lockedUntil: undefined }, store)
+    } else if (meta.failures || newLength) await set(META, { ...meta, failures: 0, lockedUntil: undefined }, store)
     return { key, vault }
   } catch {
     await registerFailure(meta)
@@ -182,6 +187,11 @@ export async function unlockPasskey(): Promise<{ key: CryptoKey; vault: Vault }>
   const vault = await loadVault(key)
   if (meta.failures) await set(META, { ...meta, failures: 0, lockedUntil: undefined }, store)
   return { key, vault }
+}
+
+/** Quantos algarismos tem o código (sem valor em códigos antigos ainda não usados desde esta versão). */
+export async function pinLength(): Promise<number | undefined> {
+  return (await getMeta())?.pinLength
 }
 
 export async function hasRecovery(): Promise<boolean> {
@@ -280,7 +290,7 @@ export async function setPin(oldKey: CryptoKey, vault: Vault, pin: string): Prom
   const recoveryCode = generateRecoveryCode()
   const wrapPin = await encryptBytes(await deriveKey(pin, salt, PBKDF2_ITERATIONS), raw)
   const wrapRec = await encryptBytes(await deriveKey(normalizeRecoveryCode(recoveryCode), recSalt, PBKDF2_ITERATIONS), raw)
-  const meta: Meta = { v: 1, mode: 'pin', salt: toB64(salt), iterations: PBKDF2_ITERATIONS, recIterations: PBKDF2_ITERATIONS, wrapPin, wrapRec, recSalt: toB64(recSalt) }
+  const meta: Meta = { v: 1, mode: 'pin', salt: toB64(salt), iterations: PBKDF2_ITERATIONS, recIterations: PBKDF2_ITERATIONS, wrapPin, wrapRec, recSalt: toB64(recSalt), pinLength: pin.length }
   await rekey(oldKey, key, vault, [[META, meta]], [DEVICE_KEY])
   return { key, recoveryCode }
 }

@@ -7,7 +7,10 @@ import { appName } from '../lib/install'
 
 // Ecrã de bloqueio neutro: não revela o propósito da app.
 export function Lock() {
-  const { unlock, unlockRecovery, hasRecovery, wipe, hasPasskey, unlockPasskey } = useVault()
+  const { unlock, unlockRecovery, hasRecovery, wipe, hasPasskey, unlockPasskey, pinLength } = useVault()
+  // Pontos a mostrar: o comprimento guardado do código; em códigos antigos ainda sem esse dado,
+  // 6 (o mínimo atual). Quem tem um código antigo de 4 pode na mesma entrar com o botão ✓.
+  const slots = pinLength ?? 6
   const [view, setView] = useState<'pin' | 'forgot' | 'wipe'>('pin')
   const [code, setCode] = useState('')
   const [confirmWipe, setConfirmWipe] = useState('')
@@ -32,6 +35,8 @@ export function Lock() {
     setError('')
     const next = (pin + d).slice(0, 8)
     setPin(next)
+    // Com o comprimento conhecido, entra sozinho ao chegar ao último algarismo.
+    if (pinLength && next.length === pinLength) void submit(next)
   }
 
   const tryRecovery = async () => {
@@ -104,7 +109,7 @@ export function Lock() {
         <h2>{appName()}</h2>
         <p className="muted small">{tr('Introduz o código')}</p>
         <div className={'dots' + (shake ? ' shake' : '')} aria-label={tr('{0} dígitos', pin.length)}>
-          {Array.from({ length: Math.max(4, pin.length) }).map((_, i) => <span key={i} className={i < pin.length ? 'on' : ''} />)}
+          {Array.from({ length: Math.max(slots, pin.length) }).map((_, i) => <span key={i} className={i < pin.length ? 'on' : ''} />)}
         </div>
         <p className="small" style={{ color: 'var(--danger)', minHeight: 21 }} role="alert">{error}</p>
         <div className="pad">
