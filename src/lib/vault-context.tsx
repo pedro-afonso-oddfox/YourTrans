@@ -29,6 +29,8 @@ interface Ctx {
   recoveryCode: string | null
   clearRecoveryCode: () => void
   hasRecovery: boolean
+  /** Algarismos do código, se já forem conhecidos (códigos antigos: só depois da primeira entrada). */
+  pinLength: number | undefined
   /** Entrou com o código de recuperação e ainda não escolheu um código novo. */
   needsNewPin: boolean
   removePin: () => Promise<void>
@@ -50,6 +52,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<storage.LockMode>('device')
   const [recoveryCode, setRecoveryCode] = useState<string | null>(null)
   const [hasRecovery, setHasRecovery] = useState(false)
+  const [pinLength, setPinLength] = useState<number | undefined>(undefined)
   const [needsNewPin, setNeedsNewPin] = useState(false)
   const [hasPasskey, setHasPasskey] = useState(false)
   const keyRef = useRef<CryptoKey | null>(null)
@@ -70,6 +73,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       const meta = await storage.getMeta()
       setHasRecovery(!!meta?.wrapRec)
       setHasPasskey(!!meta?.passkey)
+      setPinLength(meta?.pinLength)
       if (!meta) {
         const { key, vault } = await storage.initDevice()
         keyRef.current = key
@@ -132,6 +136,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 
   const unlock = useCallback(async (pin: string) => {
     const { key, vault } = await storage.unlockPin(pin)
+    setPinLength(pin.length)
     keyRef.current = key
     setVault(vault)
     setStatus('open')
@@ -171,6 +176,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     setMode('pin')
     setHasPasskey(false)
     setHasRecovery(true)
+    setPinLength(pin.length)
     setNeedsNewPin(false)
     setRecoveryCode(res.recoveryCode)
   }, [flush, vault])
@@ -245,7 +251,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     mode,
     key: keyRef.current,
     update, unlock, unlockPasskey, hasPasskey, enablePasskey, disablePasskey, unlockRecovery, panic, lock, setPin, removePin, replaceVault, wipe,
-    recoveryCode, clearRecoveryCode, hasRecovery, needsNewPin,
+    recoveryCode, clearRecoveryCode, hasRecovery, pinLength, needsNewPin,
   }
   return <VaultCtx.Provider value={value}>{children}</VaultCtx.Provider>
 }

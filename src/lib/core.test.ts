@@ -26,6 +26,22 @@ describe('armazenamento', () => {
     expect(v.settings.displayName).toBe('Sam')
   }, 20_000)
 
+  it('guarda quantos algarismos tem o código, também nos códigos antigos', async () => {
+    await storage.wipeAll()
+    const { key, vault } = await storage.initDevice()
+    await storage.setPin(key, vault, '135790')
+    expect(await storage.pinLength()).toBe(6)
+    // Código antigo, de antes de se guardar o comprimento: aprende-o na primeira entrada certa.
+    const { set, createStore } = await import('idb-keyval')
+    const meta = (await storage.getMeta())!
+    await set('meta', { ...meta, pinLength: undefined }, createStore('notas-db', 'kv'))
+    expect(await storage.pinLength()).toBeUndefined()
+    await expect(storage.unlockPin('1357')).rejects.toThrow()
+    expect(await storage.pinLength()).toBeUndefined()
+    await storage.unlockPin('135790')
+    expect(await storage.pinLength()).toBe(6)
+  }, 20_000)
+
   it('um cofre com menos iterações passa ao valor atual sem perder o código de recuperação', async () => {
     await storage.wipeAll()
     const { key, vault } = await storage.initDevice()
